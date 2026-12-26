@@ -63,8 +63,12 @@ typedef struct {
     /* struct TXMAddressSpace */
     uint32_t txm_allow_invalid;/* 0x30 allowsInvalidCode */
 
-    /* Static kernel data carried over from the runtime-validated
-     * iPhone16,1 24B156 build. Runtime address = static + slide. */
+    /* Static kernel data for iPhone16,1 24B119. allproc/kernproc were
+     * located by adrp+add cross-reference against the waitcoll string
+     * anchor in __TEXT_EXEC (allproc=34 refs, zombproc=+0x10 with 5 refs,
+     * both zero16 in __DATA,__common). kernproc=79 refs in
+     * __DATA_CONST,__const zero8 slot, initproc at +8 with 39 refs.
+     * Runtime address = static + slide. */
     uint64_t allproc_static;   /* 0xfffffff00b424640 */
     uint64_t kernproc_static;  /* 0xfffffff007d9b4a0 */
 } JBiOS27Offsets;
@@ -101,8 +105,8 @@ static const JBiOS27Offsets kJBiOS27Offsets = {
     .pmap_txm_space = 0x98,
     .txm_allow_invalid = 0x30,
 
-    .allproc_static = 0xfffffff00b424640ULL,
-    .kernproc_static = 0xfffffff007d9b4a0ULL,
+    .allproc_static = 0xfffffff00b3a9888ULL,
+    .kernproc_static = 0xfffffff007cfc988ULL,
 };
 
 /* csflags bits (XNU bsd_sys/codesign.h). */

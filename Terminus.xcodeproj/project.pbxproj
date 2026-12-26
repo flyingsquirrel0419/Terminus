@@ -24,7 +24,22 @@
 		A1000000000000000000001E /* read_h12_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F /* read_h12_template.hwx */; };
 		A10000000000000000000020 /* hwx_layout.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000032 /* hwx_layout.m */; };
 		A10000000000000000000021 /* assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000033 /* assets.xcassets */; };
-	A10000000000000000000044 /* kernelcache.iphone16,1-24B119 in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000043 /* kernelcache.iphone16,1-24B119 */; };
+	A30000000000000000000004 /* Copy bundled kernelcache */ = {
+		isa = PBXShellScriptBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+		);
+		inputPaths = (
+			resources/kernelcache.iphone16,1-24B119,
+		);
+		name = "Copy bundled kernelcache";
+		outputPaths = (
+			"$(BUILT_PRODUCTS_DIR)/$(EXECUTABLE_FOLDER_PATH)/kernelcache.iphone16,1-24B119",
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+		shellPath = /bin/sh;
+		shellScript = "set -e\nSRC=\"$SRCROOT/resources/kernelcache.iphone16,1-24B119\"\nDST=\"$BUILT_PRODUCTS_DIR/$EXECUTABLE_FOLDER_PATH/kernelcache.iphone16,1-24B119\"\nmkdir -p \"$(dirname \"$DST\")\"\n/bin/cp -f \"$SRC\" \"$DST\"\n";
+	};
 		A10000000000000000000022 /* kaslr_slide.c in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* kaslr_slide.c */; };
 		A10000000000000000000023 /* leak.c in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000037 /* leak.c */; };
 		A10000000000000000000024 /* appledb.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000039 /* appledb.m */; };
@@ -201,6 +216,7 @@
 				A30000000000000000000002 /* Sources */,
 				A30000000000000000000001 /* Frameworks */,
 				A30000000000000000000003 /* Resources */,
+				A30000000000000000000004 /* Copy bundled kernelcache */,
 			);
 			buildRules = (
 			);
@@ -256,7 +272,6 @@
 				A1000000000000000000001D /* zero_h12_template.hwx in Resources */,
 				A1000000000000000000000D /* zero_h18_template.hwx in Resources */,
 				A10000000000000000000021 /* assets.xcassets in Resources */,
-				A10000000000000000000044 /* kernelcache.iphone16,1-24B119 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

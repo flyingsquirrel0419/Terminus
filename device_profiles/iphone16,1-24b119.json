@@ -57,6 +57,14 @@
   "kernel_sha256": "81d0d980adc3d05bbcfb013f2d2e676ef0ceea1974f664dc4f9d59c6dc01a254",
   "machine": "iPhone16,1",
   "schema": 1,
-  "status": "derived",
-  "templates_validated": false
+  "runtime_validation": {
+    "date": "2026-12-27",
+    "result": "PASS",
+    "suite": "kernel I/O conformance",
+    "kernel_slide": "0x4275c000",
+    "kernel_base": "0xfffffff049768000",
+    "notes": "kread64/kwritebuf/unaligned cross-qword write with exact relay restore all passed on device (RUN TESTS)."
+  },
+  "status": "runtime-validated",
+  "templates_validated": true
 }

@@ -24,7 +24,7 @@
 		A1000000000000000000001E /* read_h12_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F /* read_h12_template.hwx */; };
 		A10000000000000000000020 /* hwx_layout.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000032 /* hwx_layout.m */; };
 		A10000000000000000000021 /* assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000033 /* assets.xcassets */; };
-	A10000000000000000000022 /* kernelcache.iphone16,1-24B119 in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000040 /* kernelcache.iphone16,1-24B119 */; };
+	A10000000000000000000024 /* kernelcache.iphone16,1-24B119 in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000043 /* kernelcache.iphone16,1-24B119 */; };
 		A10000000000000000000022 /* kaslr_slide.c in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* kaslr_slide.c */; };
 		A10000000000000000000023 /* leak.c in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000037 /* leak.c */; };
 		A10000000000000000000024 /* appledb.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000039 /* appledb.m */; };
@@ -59,7 +59,7 @@
 		A20000000000000000000031 /* hwx_layout.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = hwx_layout.h; sourceTree = "<group>"; };
 		A20000000000000000000032 /* hwx_layout.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = hwx_layout.m; sourceTree = "<group>"; };
 		A20000000000000000000033 /* assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = assets.xcassets; sourceTree = "<group>"; };
-	A20000000000000000000040 /* kernelcache.iphone16,1-24B119 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "kernelcache.iphone16,1-24B119"; sourceTree = "<group>"; };
+	A20000000000000000000043 /* kernelcache.iphone16,1-24B119 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "kernelcache.iphone16,1-24B119"; sourceTree = "<group>"; };
 		A20000000000000000000034 /* kaslr_slide.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = kaslr_slide.c; sourceTree = "<group>"; };
 		A20000000000000000000035 /* kaslr_slide.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kaslr_slide.h; sourceTree = "<group>"; };
 		A20000000000000000000036 /* kaslr_log.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kaslr_log.h; sourceTree = "<group>"; };
@@ -169,7 +169,7 @@
 				A2000000000000000000002F /* read_h12_template.hwx */,
 				A2000000000000000000002E /* zero_h12_template.hwx */,
 				A20000000000000000000015 /* zero_h18_template.hwx */,
-				A20000000000000000000040 /* kernelcache.iphone16,1-24B119 */,
+				A20000000000000000000043 /* kernelcache.iphone16,1-24B119 */,
 			);
 			path = resources;
 			sourceTree = "<group>";
@@ -256,7 +256,7 @@
 				A1000000000000000000001D /* zero_h12_template.hwx in Resources */,
 				A1000000000000000000000D /* zero_h18_template.hwx in Resources */,
 				A10000000000000000000021 /* assets.xcassets in Resources */,
-				A10000000000000000000022 /* kernelcache.iphone16,1-24B119 in Resources */,
+				A10000000000000000000024 /* kernelcache.iphone16,1-24B119 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

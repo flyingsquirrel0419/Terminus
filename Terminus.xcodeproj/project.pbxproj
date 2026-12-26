@@ -46,6 +46,7 @@
 		A10000000000000000000025 /* grabkernel.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003A /* grabkernel.m */; };
 		A10000000000000000000026 /* utils.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003B /* utils.m */; };
 		A10000000000000000000027 /* partial.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003F /* partial.m */; };
+		A10000000000000000000050 /* jb_session.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000052 /* jb_session.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -89,6 +90,9 @@
 		A2000000000000000000003F /* partial.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = partial/src/partial.m; sourceTree = "<group>"; };
 		A20000000000000000000040 /* partial.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = partial/include/partial.h; sourceTree = "<group>"; };
 		A20000000000000000000041 /* partial_private.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = partial/include/partial_private.h; sourceTree = "<group>"; };
+		A20000000000000000000050 /* jb_offsets.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = jb_offsets.h; sourceTree = "<group>"; };
+		A20000000000000000000051 /* jb_session.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = jb_session.h; sourceTree = "<group>"; };
+		A20000000000000000000052 /* jb_session.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = jb_session.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -108,6 +112,7 @@
 			isa = PBXGroup;
 			children = (
 				A40000000000000000000002 /* src */,
+				A40000000000000000000009 /* jb */,
 				A40000000000000000000005 /* krw */,
 				A40000000000000000000007 /* kaslr */,
 				A40000000000000000000008 /* third_party */,
@@ -144,6 +149,16 @@
 				A20000000000000000000003 /* transport.m */,
 			);
 			path = sources/krw;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000009 /* jb */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000050 /* jb_offsets.h */,
+				A20000000000000000000051 /* jb_session.h */,
+				A20000000000000000000052 /* jb_session.m */,
+			);
+			path = sources/jb;
 			sourceTree = "<group>";
 		};
 		A40000000000000000000007 /* kaslr */ = {
@@ -295,6 +310,7 @@
 				A10000000000000000000026 /* utils.m in Sources */,
 				A10000000000000000000027 /* partial.m in Sources */,
 				A1000000000000000000000B /* target_profile.m in Sources */,
+				A10000000000000000000050 /* jb_session.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -343,6 +359,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/src",
+					"$(SRCROOT)/sources/jb",
 					"$(SRCROOT)/sources/krw",
 					"$(SRCROOT)/sources/kaslr",
 					"$(SRCROOT)/third_party/libgrabkernel2/include",
@@ -374,6 +391,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/src",
+					"$(SRCROOT)/sources/jb",
 					"$(SRCROOT)/sources/krw",
 					"$(SRCROOT)/sources/kaslr",
 					"$(SRCROOT)/third_party/libgrabkernel2/include",

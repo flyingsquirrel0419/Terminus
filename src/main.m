@@ -1,6 +1,8 @@
+#import "jb_session.h"
 #import "krw.h"
 
 #import <UIKit/UIKit.h>
+#import <unistd.h>
 #import <sys/sysctl.h>
 
 static NSString *SystemValue(const char *name)
@@ -156,7 +158,7 @@ static NSString *SystemValue(const char *name)
     self.runButton.enabled = NO;
     self.output.text = self.headerText;
     [self.runButton setTitle:@"INITIALIZING" forState:UIControlStateNormal];
-    [self appendStage:@"1/2  Initialize"];
+    [self appendStage:@"1/3  Initialize"];
     [self append:@"Resolving KASLR and preparing the kernel primitive."];
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
@@ -208,7 +210,7 @@ static NSString *SystemValue(const char *name)
         }
         if (stableSocket || !proofDuringInit) {
             [self setRunTitle:@"TESTING"];
-            [self appendStage:[NSString stringWithFormat:@"2/2  %@", suite]];
+            [self appendStage:[NSString stringWithFormat:@"2/3  %@", suite]];
             [self append:stableSocket ?
                 @"Checking a kernel read, write, restore, and 128 socket reads." :
                 @"Verifying read, write, allocation and exact restore."];
@@ -245,6 +247,23 @@ static NSString *SystemValue(const char *name)
         [self append:[NSString stringWithFormat:
             @"Kernel base: %#llx\nKernel slide: %#llx\nCapabilities: %#llx",
             info.kernelBase, info.kernelSlide, info.capabilities]];
+        [self setRunTitle:@"ROOTIFYING"];
+        [self appendStage:@"3/3  Root patch"];
+        [self append:
+            @"Patching this process only: allproc walk, root credentials, "
+            @"code-sign enforcement bits. Reads validate every address "
+            @"before any write."];
+        int jbStatus = jb_rootify_self(logger);
+        if (jbStatus != 0) {
+            [self appendStage:@"FAIL"];
+            [self append:jb_last_error() ?: @"Root patch failed."];
+            [self finish:jbStatus];
+            return;
+        }
+        [self appendStage:@"PASS"];
+        [self append:[NSString stringWithFormat:
+            @"Root patch succeeded: uid=%d euid=%d\nNext: Sileo bootstrap.",
+            getuid(), geteuid()]];
         [self finish:KRWStatusOK];
     });
 }

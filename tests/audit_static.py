@@ -46,11 +46,17 @@ def main() -> None:
     public = read(KRW / "krw.h")
     private = read(KRW / "krw_internal.h")
     app = read(SRC / "main.m")
+    jb = read(ROOT / "sources" / "jb" / "jb_session.m")
     api = read(KRW / "krw_api.m")
     assert "@interface KRWContext" not in public
     assert "@interface KRWContext" in private
     assert 'setTitle:@"RUN TESTS"' in app
     assert "status = krw_run_probe();" in app
+    assert "jb_rootify_self(logger)" in app
+    assert "jb_last_error()" in app
+    assert "int jb_rootify_self(" in jb
+    assert "allproc" in jb
+    assert "CS_KILL" in jb
     assert "static int RunProofLocked(void)" in api
     proof_api = api[
         api.index("static int RunProofLocked(void)") : api.index("int krw_init(")

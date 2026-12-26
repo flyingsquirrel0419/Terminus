@@ -1,0 +1,62 @@
+{
+  "addresses": {
+    "bulk_read_ack_control_base": "0xfffffff00b328118",
+    "bulk_read_ack_data_base": "0xfffffff00b3b67f0",
+    "bulk_read_control_base": "0xfffffff00b3281e0",
+    "bulk_read_data_base": "0xfffffff00b3b68ec",
+    "host_vm_info64_control_base": "0xfffffff00b3280f0",
+    "host_vm_info64_data_base": "0xfffffff00b3b6650",
+    "host_vm_info64_size": "0x1a0",
+    "image_size": "0x452c000",
+    "scratch_base": "0xfffffff00b535000",
+    "scratch_size": "0x3000",
+    "static_kernel_base": "0xfffffff00700c000",
+    "text_exec_base": "0xfffffff00a7d4000",
+    "text_exec_probe_size": "0x100000",
+    "trace_ring_base": "0xfffffff00b4f3130",
+    "trace_ring_counter": "0xfffffff00b50b130"
+  },
+  "ane_interface": "com.apple.driver.AppleH16ANEInterface",
+  "build": "24B119",
+  "evidence": {
+    "bulk_flavor_3_control_offset": "0x1e0",
+    "bulk_flavor_3_data_offset": "0x8ec",
+    "bulk_flavor_3_table_index": 7,
+    "bulk_flavor_5_control_offset": "0x118",
+    "bulk_flavor_5_data_offset": "0x7f0",
+    "bulk_flavor_5_table_index": 2,
+    "graphics_data_base": "0xfffffff00b4ee708",
+    "graphics_data_size": "0x1ca48",
+    "host_stats_signature": "0xfffffff00a81cd04",
+    "host_stats_variant": "umull",
+    "hwx_cpu_subtype": 7,
+    "hwx_cpu_subtype_source": "iPad16,1-24B156 runtime-validated profile; A17 Pro H16 ANE sidecars, exact-build match",
+    "kernel_diff_vs_24b156": {
+      "code_diffs": false,
+      "detail": "All differing bytes are per-build BuildRoot path strings and one 16-byte build hash; every profile-critical region (host_statistics64 signature, host cache tables, ANE kext, scratch window, trace ring) is byte-identical.",
+      "diff_ranges": 100,
+      "differing_bytes": 1920,
+      "kernel_sha256": "0e72702415481c9b9c7b0a8c4fffe440790cc8e00abf2ce3b47b71723d284d10"
+    },
+    "scratch_derivation": "final three page-aligned zero-filled 0x3000 bytes of the anonymous prelink tail immediately before __LINKINFO (0xfffffff00b538000)",
+    "scratch_post_analysis": {
+      "functions": 0,
+      "loaded_zero_bytes": 12288,
+      "names": 0,
+      "nonzero_bytes": 0,
+      "xrefs": 0
+    },
+    "scratch_zero_quads_prelink_tail": "0x4531000-0x4534000 zero; no other zero quad in 0x3f80000-0x4538000",
+    "trace_counter_offset": "0x1ca28",
+    "trace_ring_offset": "0x4a28"
+  },
+  "firmware": {
+    "kernelcache_source": "ipsw extract --kernel from iPhone16,1_27.2_24B119_Restore.ipsw",
+    "local_kernelcache_path": "/data/datasets/jailbreak/ipsw/24B119_dl/24B119__iPhone16,1/kernelcache.release.iPhone16,1"
+  },
+  "kernel_sha256": "81d0d980adc3d05bbcfb013f2d2e676ef0ceea1974f664dc4f9d59c6dc01a254",
+  "machine": "iPhone16,1",
+  "schema": 1,
+  "status": "derived",
+  "templates_validated": false
+}

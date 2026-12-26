@@ -25,27 +25,33 @@ typedef struct {
     uint32_t proc_pid;         /* 0x60 p_pid */
     uint32_t proc_struct_size; /* 0x768, task = proc + this */
 
-    /* struct proc_ro */
+    /* struct proc_ro (Dopamine info.c iOS 27.0+ chain: base csflags 0x1C
+     * and ucred 0x20 gain +0x8 for the iOS 26 p_orig_ppid field; only
+     * ucred gains another +0x8 in iOS 27.0 for p_fixed_vfs_resolve_flags,
+     * which was inserted after csflags, right before ucred). */
     uint32_t proc_ro_task;     /* 0x08 pr_task */
-    uint32_t proc_ro_csflags;  /* 0x34 csflags */
+    uint32_t proc_ro_csflags;  /* 0x24 csflags */
     uint32_t proc_ro_ucred;    /* 0x30 cr_ucred */
 
-    /* struct ucred */
+    /* struct ucred (posix_cred at +0x18: uid, ruid, svuid, ngroups,
+     * groups[16], rgid, svgid, gmuid, flags, label). */
     uint32_t ucred_uid;        /* 0x18 cr_uid */
     uint32_t ucred_ruid;       /* 0x1C cr_ruid */
     uint32_t ucred_svuid;      /* 0x20 cr_svuid */
     uint32_t ucred_ngroups;    /* 0x24 cr_ngroups */
     uint32_t ucred_groups;     /* 0x28 cr_groups[16] */
-    uint32_t ucred_rgid;       /* 0xA8 cr_rgid */
-    uint32_t ucred_svgid;      /* 0xAC cr_svgid */
-    uint32_t ucred_label;      /* 0xB0 cr_label */
+    uint32_t ucred_rgid;       /* 0x68 cr_rgid */
+    uint32_t ucred_svgid;      /* 0x6C cr_svgid */
+    uint32_t ucred_label;      /* 0x78 cr_label */
 
     /* struct task (task = proc + proc_struct_size) */
     uint32_t task_map;         /* 0x28 map */
     uint32_t task_threads;     /* 0x50 threads */
     uint32_t task_itk_space;   /* 0x310 itk_space */
     uint32_t task_bsd_info_ro; /* 0x318 bsd_info_ro, points to proc_ro */
-    uint32_t task_transfer_own;/* 0x580 task_can_transfer_memory_ownership */
+    /* A17 (COLL) has jitbox, so taskJitboxAdjust = 0x20 on iOS 18.4+:
+     * 0x580 + 0x20 (Dopamine info.c, arm64e branch). */
+    uint32_t task_transfer_own;/* 0x5A0 task_can_transfer_memory_ownership */
 
     /* struct _vm_map */
     uint32_t vm_map_pmap;      /* 0x58 pmap */
@@ -71,7 +77,7 @@ static const JBiOS27Offsets kJBiOS27Offsets = {
     .proc_struct_size = 0x768,
 
     .proc_ro_task = 0x8,
-    .proc_ro_csflags = 0x34,
+    .proc_ro_csflags = 0x24,
     .proc_ro_ucred = 0x30,
 
     .ucred_uid = 0x18,
@@ -79,15 +85,15 @@ static const JBiOS27Offsets kJBiOS27Offsets = {
     .ucred_svuid = 0x20,
     .ucred_ngroups = 0x24,
     .ucred_groups = 0x28,
-    .ucred_rgid = 0xA8,
-    .ucred_svgid = 0xAC,
-    .ucred_label = 0xB0,
+    .ucred_rgid = 0x68,
+    .ucred_svgid = 0x6C,
+    .ucred_label = 0x78,
 
     .task_map = 0x28,
     .task_threads = 0x50,
     .task_itk_space = 0x310,
     .task_bsd_info_ro = 0x318,
-    .task_transfer_own = 0x580,
+    .task_transfer_own = 0x5A0,
 
     .vm_map_pmap = 0x58,
     .vm_map_flags = 0xB0,

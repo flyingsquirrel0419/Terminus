@@ -30,6 +30,19 @@ static BOOL JBIsKernelPointer(uint64_t value)
         (value & 0xffff800000000000ULL) == 0xffff800000000000ULL;
 }
 
+/* Kernel data pointers live in the kernel image or in kernel-managed heap
+ * ranges. The 24B119 panic showed a wrong offset producing a canonical
+ * kernel pointer into kernel .data; reject the text-exec range so a wrong
+ * offset fails a validation instead of panicking. */
+static BOOL JBIsHeapOrStaticPointer(uint64_t value)
+{
+    if (!JBIsKernelPointer(value)) return NO;
+    if (value >= 0xfffffff040000000ULL && value < 0xfffffff100000000ULL) {
+        return NO;
+    }
+    return YES;
+}
+
 /* 39-bit kernel VA canonicalization: strip data-PAC bits without
  * authenticating them, then restore the canonical high bits. Matches the
  * kernel that Terminus profiles run (A12+, 39-bit kernel VA). */
@@ -61,6 +74,22 @@ static int JBRead32(uint64_t address, uint32_t *value, jb_log_block_t logger,
                     NSString *label)
 {
     uint32_t raw = 0;
+    int status = krw_kreadbuf(address, &raw, sizeof(raw));
+    if (status != KRWStatusOK) {
+        JBFail([NSString stringWithFormat:@"%@ read at 0x%016llx failed: %@",
+            label, address, krw_last_error() ?: @"unknown error"]);
+        JBLog(logger, @"JB FAIL %@ read 0x%016llx: %@", label, address,
+            krw_last_error() ?: @"");
+        return status;
+    }
+    *value = raw;
+    return KRWStatusOK;
+}
+
+static int JBRead8(uint64_t address, uint8_t *value, jb_log_block_t logger,
+                   NSString *label)
+{
+    uint8_t raw = 0;
     int status = krw_kreadbuf(address, &raw, sizeof(raw));
     if (status != KRWStatusOK) {
         JBFail([NSString stringWithFormat:@"%@ read at 0x%016llx failed: %@",
@@ -227,6 +256,10 @@ static int JBRootCredential(uint64_t kernProc, uint64_t procRO,
     if (status != KRWStatusOK) return status;
     if (!JBIsKernelPointer(raw)) return JBFail(@"self ucred was invalid");
     uint64_t cred = raw;
+    if (!JBIsHeapOrStaticPointer(raw)) {
+        return JBFail([NSString stringWithFormat:
+            @"self ucred 0x%016llx is not a heap pointer", raw]);
+    }
 
     status = JBRead64(kernProc + o->proc_proc_ro, &raw, logger,
                       @"kernproc.p_proc_ro");
@@ -239,17 +272,59 @@ static int JBRootCredential(uint64_t kernProc, uint64_t procRO,
     if (status != KRWStatusOK) return status;
     if (!JBIsKernelPointer(raw)) return JBFail(@"kernel ucred was invalid");
     uint64_t kernCred = raw;
+    if (!JBIsHeapOrStaticPointer(raw)) {
+        return JBFail([NSString stringWithFormat:
+            @"kernel ucred 0x%016llx is not a heap pointer", raw]);
+    }
 
-    status = JBRead64(kernCred + o->ucred_label, &raw, logger,
-                      @"kerncred.label");
+    /* Semantic guards: on 24B119 a wrong offset produced a kernel .data
+     * pointer and the subsequent label write panicked the device. Verify
+     * both credentials look like real ucreds before any write: the caller
+     * runs as mobile, so its cred must carry uid/ruid/svuid equal to
+     * getuid(), and the kernel cred must carry uid 0. */
+    uint32_t selfUid = (uint32_t)getuid();
+    uint32_t selfGid = (uint32_t)getgid();
+    uint32_t credUid = 0, credRuid = 0, credSvuid = 0, credNgroups = 0,
+        credRgid = 0;
+    status = JBRead32(cred + o->ucred_uid, &credUid, logger, @"cred.uid");
     if (status != KRWStatusOK) return status;
-    if (!JBIsKernelPointer(raw)) return JBFail(@"kernel label was invalid");
-    uint64_t kernLabel = raw;
-
-    status = JBRead64(cred + o->ucred_label, &raw, logger, @"cred.label");
+    status = JBRead32(cred + o->ucred_ruid, &credRuid, logger, @"cred.ruid");
     if (status != KRWStatusOK) return status;
-    if (!JBIsKernelPointer(raw)) return JBFail(@"self label was invalid");
-    uint64_t label = raw;
+    status = JBRead32(cred + o->ucred_svuid, &credSvuid, logger, @"cred.svuid");
+    if (status != KRWStatusOK) return status;
+    status = JBRead32(cred + o->ucred_ngroups, &credNgroups, logger,
+                      @"cred.ngroups");
+    if (status != KRWStatusOK) return status;
+    status = JBRead32(cred + o->ucred_rgid, &credRgid, logger, @"cred.rgid");
+    if (status != KRWStatusOK) return status;
+    if (credUid != selfUid || credRuid != selfUid || credSvuid != selfUid) {
+        return JBFail([NSString stringWithFormat:
+            @"cred uid/ruid/svuid 0x%x/0x%x/0x%x does not match getuid 0x%x",
+            credUid, credRuid, credSvuid, selfUid]);
+    }
+    if (credRgid != selfGid) {
+        return JBFail([NSString stringWithFormat:
+            @"cred rgid 0x%x does not match getgid 0x%x", credRgid, selfGid]);
+    }
+    if (credNgroups < 1 || credNgroups > 16) {
+        return JBFail([NSString stringWithFormat:
+            @"cred ngroups %u is out of range", credNgroups]);
+    }
+    uint32_t kernUid = 1, kernRuid = 1, kernSvuid = 1;
+    status = JBRead32(kernCred + o->ucred_uid, &kernUid, logger,
+                      @"kerncred.uid");
+    if (status != KRWStatusOK) return status;
+    status = JBRead32(kernCred + o->ucred_ruid, &kernRuid, logger,
+                      @"kerncred.ruid");
+    if (status != KRWStatusOK) return status;
+    status = JBRead32(kernCred + o->ucred_svuid, &kernSvuid, logger,
+                      @"kerncred.svuid");
+    if (status != KRWStatusOK) return status;
+    if (kernUid != 0 || kernRuid != 0 || kernSvuid != 0) {
+        return JBFail([NSString stringWithFormat:
+            @"kernel cred uid/ruid/svuid 0x%x/0x%x/0x%x is not root",
+            kernUid, kernRuid, kernSvuid]);
+    }
 
     /* cr_uid/cr_ruid/cr_svuid are one aligned qword. */
     status = JBWrite32(cred + o->ucred_uid, 0, logger, @"ucred.uid");
@@ -272,12 +347,11 @@ static int JBRootCredential(uint64_t kernProc, uint64_t procRO,
     if (status != KRWStatusOK) return status;
     status = JBWrite32(cred + o->ucred_svgid, 0, logger, @"ucred.svgid");
     if (status != KRWStatusOK) return status;
-    /* MAC label slot 0 selects the bootstrap entitlement profile. */
-    status = JBWrite32(label + 0x8, 0, logger, @"label.slot0");
-    if (status != KRWStatusOK) return status;
-
-    JBLog(logger, @"JB CRED cred=0x%016llx kerncred=0x%016llx label=0x%016llx",
-        cred, kernCred, label);
+    /* The MAC label is left untouched: slot 0 only matters with the
+     * launchd hook running, and a wrong label offset wrote kernel .data
+     * on 24B119 and panicked. */
+    JBLog(logger, @"JB CRED cred=0x%016llx kerncred=0x%016llx",
+        cred, kernCred);
     return KRWStatusOK;
 }
 
@@ -292,6 +366,15 @@ static int JBPatchCodeSign(uint64_t selfProcRO, uint64_t selfTask,
     int status = JBRead32(selfProcRO + o->proc_ro_csflags, &csflags, logger,
                           @"proc_ro.csflags");
     if (status != KRWStatusOK) return status;
+    /* Semantic guard: a side-loaded app is signed and non-platform, so
+     * CS_VALID and at least one enforcement bit must be visible at this
+     * offset. On 24B119 a wrong offset would have failed this check. */
+    if (!(csflags & 0x00000001u) ||
+        !(csflags & (JB_CS_HARD | JB_CS_KILL | 0x00000400u /*CS_RESTRICT*/ |
+                     0x00000800u /*CS_ENFORCEMENT*/ | 0x00000200u))) {
+        return JBFail([NSString stringWithFormat:
+            @"proc_ro.csflags 0x%08x does not look like csflags", csflags]);
+    }
     uint32_t patched = (csflags & ~(JB_CS_KILL | JB_CS_HARD)) | JB_CS_DEBUGGED;
     if (patched != csflags) {
         status = JBWrite32(selfProcRO + o->proc_ro_csflags, patched, logger,
@@ -326,6 +409,19 @@ static int JBPatchCodeSign(uint64_t selfProcRO, uint64_t selfTask,
                       @"pmap.txm_address_space");
     if (status != KRWStatusOK) return status;
     if (!JBIsKernelPointer(raw)) return JBFail(@"pmap TXM space was invalid");
+    if (!JBIsHeapOrStaticPointer(raw)) {
+        return JBFail([NSString stringWithFormat:
+            @"pmap TXM space 0x%016llx is not a heap pointer", raw]);
+    }
+    uint8_t allowInvalid = 0xff;
+    status = JBRead8(raw + o->txm_allow_invalid, &allowInvalid, logger,
+                     @"TXM.allowsInvalidCode");
+    if (status != KRWStatusOK) return status;
+    if (allowInvalid > 1) {
+        return JBFail([NSString stringWithFormat:
+            @"TXM.allowsInvalidCode read 0x%02x, offset is wrong",
+            allowInvalid]);
+    }
     status = JBWrite8(raw + o->txm_allow_invalid, 1, logger,
                       @"TXM.allowsInvalidCode");
     if (status != KRWStatusOK) return status;

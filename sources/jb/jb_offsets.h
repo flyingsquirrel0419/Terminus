@@ -69,8 +69,8 @@ typedef struct {
      * both zero16 in __DATA,__common). kernproc=79 refs in
      * __DATA_CONST,__const zero8 slot, initproc at +8 with 39 refs.
      * Runtime address = static + slide. */
-    uint64_t allproc_static;   /* 0xfffffff00b424640 */
-    uint64_t kernproc_static;  /* 0xfffffff007d9b4a0 */
+    uint64_t allproc_static;   /* 0xfffffff00b3a9888 */
+    uint64_t kernproc_static;  /* 0xfffffff007cfc988 */
 } JBiOS27Offsets;
 
 static const JBiOS27Offsets kJBiOS27Offsets = {

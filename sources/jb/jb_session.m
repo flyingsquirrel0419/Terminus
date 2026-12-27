@@ -328,16 +328,18 @@ static int JBResolveAllProcFromKernProc(uint64_t slide,
             continue;
         }
         uint32_t pid = UINT32_MAX;
-        uint64_t next = 0, prev = 0;
+        uint64_t next = 0, prev = 0, ro = 0;
         if (JBBulkRead32(proc0 + o->proc_pid, &pid) != KRWStatusOK ||
             JBBulkRead64(proc0 + o->proc_list_next, &next) != KRWStatusOK ||
-            JBBulkRead64(proc0 + o->proc_list_prev, &prev) != KRWStatusOK) {
+            JBBulkRead64(proc0 + o->proc_list_prev, &prev) != KRWStatusOK ||
+            JBBulkRead64(proc0 + o->proc_proc_ro, &ro) != KRWStatusOK) {
             JBLog(logger, @"JB KERNPROC slot %u proc0=0x%016llx read FAIL",
                 i, proc0);
             continue;
         }
         JBLog(logger, @"JB KERNPROC slot %u proc0=0x%016llx pid=%u "
-            "next=0x%016llx prev=0x%016llx", i, proc0, pid, next, prev);
+            "next=0x%016llx prev=0x%016llx ro=0x%016llx", i, proc0, pid,
+            next, prev, ro);
         if (pid != 0 || !JBIsKernelPointer(prev) || !JBIsKernelPointer(next)) {
             continue;
         }

@@ -560,6 +560,7 @@ int jb_rootify_self(jb_log_block_t logger)
         return JBFail(@"kernel slide is not resolved");
     }
     uint64_t allproc = 0, kernProc = 0;
+    uint64_t procRO = 0, task = 0, map = 0, pmap = 0;
     JBLog(logger, @"JB BEGIN slide=0x%016llx", info.kernelSlide);
     JBLog(logger, @"JB PRE getuid=%d getpid=%d", (int)getuid(),
         (int)getpid());
@@ -583,7 +584,6 @@ int jb_rootify_self(jb_log_block_t logger)
         uint64_t selfProc = 0;
         status = JBFindSelfProc(allproc, &selfProc, bulkSessionOpen, logger);
         if (status == KRWStatusOK) {
-            uint64_t procRO = 0, task = 0, map = 0, pmap = 0;
             status = JBResolveObjects(selfProc, &procRO, &task, &map, &pmap,
                                       logger);
         }

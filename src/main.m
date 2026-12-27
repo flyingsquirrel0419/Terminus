@@ -179,8 +179,8 @@ static NSString *SystemValue(const char *name)
      * not warn. */
     NSString *statePath = [NSHomeDirectory()
         stringByAppendingPathComponent:@"Documents/terminus-state.txt"];
-    [statePath writeData:[@"clean" dataUsingEncoding:NSUTF8StringEncoding]
-               atomically:YES];
+    [[@"clean" dataUsingEncoding:NSUTF8StringEncoding]
+        writeToFile:statePath atomically:YES];
     dispatch_async(dispatch_get_main_queue(), ^{
         self.running = NO;
         self.runButton.enabled = status != KRWStatusOK;
@@ -211,8 +211,8 @@ static NSString *SystemValue(const char *name)
             "poisoned state; another process can panic until you reboot. "
             "Reboot before running again for best results."];
     }
-    [statePath writeData:[@"running" dataUsingEncoding:NSUTF8StringEncoding]
-               atomically:YES];
+    [[@"running" dataUsingEncoding:NSUTF8StringEncoding]
+        writeToFile:statePath atomically:YES];
     [self append:@"Resolving KASLR and preparing the kernel primitive."];
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{

@@ -6,28 +6,29 @@
 #import "krw.h"
 #import "rc_compat.h"
 #import "remotecall.h"
+#import <fcntl.h>
+#import <unistd.h>
 
 static void DemoLog(NSString *line)
 {
     NSLog(@"[Demo] %@", line);
-    static NSFileHandle *handle;
+    static int fd = -1;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         NSString *path = [NSHomeDirectory()
             stringByAppendingPathComponent:@"Documents/Demo.log"];
-        [NSFileManager.defaultManager createFileAtPath:path
-                                              contents:nil
-                                            attributes:nil];
-        handle = [NSFileHandle fileHandleForWritingAtPath:path];
-        [handle seekToEndOfFile];
+        /* O_SYNC: a kernel panic kills the process without flushing the
+         * page cache, so every pre-panic line must hit disk as it is
+         * written for the log to survive the reboot. */
+        fd = open(path.fileSystemRepresentation,
+                  O_WRONLY | O_CREAT | O_APPEND | O_SYNC, 0644);
     });
+    if (fd < 0) return;
 
     NSData *data = [[line stringByAppendingString:@"\n"]
         dataUsingEncoding:NSUTF8StringEncoding];
-    @try {
-        [handle writeData:data];
-    } @catch (__unused NSException *exception) {
-    }
+    ssize_t written = write(fd, data.bytes, data.length);
+    (void)written;
 }
 
 static void ReportRemoteCallStage(void (^report)(DemoPhase), NSInteger stage)

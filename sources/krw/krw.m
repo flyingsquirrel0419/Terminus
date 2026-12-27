@@ -91,6 +91,11 @@ static const NSUInteger kHostVMInfo64PrimeCalls = 16;
 static volatile int gKRWZeroRelayKeepalive;
 static const NSUInteger kBulkReadWindowLimit = 262144;
 static const NSUInteger kBulkReadPollLimit = 524288;
+/* The 24B119 panic boots logged 74 stage-4 ANE rejections and well over
+ * 1500 model loads each before the kernel aborted in a physical-aperture
+ * copy; a clean session bound converts that crash into an app error. */
+static const NSUInteger kBulkReadSessionModelLoadLimit = 1200;
+static const NSUInteger kBulkReadStage4RejectBurstLimit = 12;
 static const uint64_t kBulkReadSessionLimitMilliseconds =
     30ULL * 60ULL * 1000ULL;
 static const size_t kObservedWriteBufferLimit = 1U << 20;
@@ -818,6 +823,13 @@ static BOOL RelayBytesEqual(NSData *left, NSData *right,
     NSUInteger _bulkReadValuePollCount;
     uint64_t _bulkReadSessionStartTicks;
     BOOL _bulkReadBufferedLogging;
+    /* Sustained ANE stage-4 rejection bursts correlate with the
+     * deterministic physical-aperture kernel panic observed across three
+     * boots, so the session trips a clean failure instead of pushing the
+     * driver through more load/unload cycles. */
+    NSUInteger _aneStage4RejectCount;
+    uint64_t _aneStage4RejectWindowStart;
+    NSUInteger _sessionModelLoadCount;
     // Keep setup records in order and sync them at bounded checkpoints.
     // This covers the exact-write scratch and the later socket bootstrap.
     BOOL _bootstrapBufferedLogging;
@@ -2293,6 +2305,37 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     return YES;
 }
 
+/* Called once per ANE program load issued to the transport. Bounds the
+ * session's total load count: the 24B119 panic runs each pushed well past
+ * 1500 load/unload cycles before the kernel aborted, so a clean limit
+ * converts that crash into an app-level failure. */
+- (void)noteModelLoadIssued:(KRWModelLoadResult *)result {
+    if (++_sessionModelLoadCount == kBulkReadSessionModelLoadLimit) {
+        [self emit:[NSString stringWithFormat:
+            @"ANE LOAD CAP reached loads=%lu",
+            (unsigned long)_sessionModelLoadCount]];
+    }
+    if (result && result.loaded) {
+        /* A successful load proves the carve-out recovered; the burst
+         * window restarts from here. */
+        _aneStage4RejectCount = 0;
+    }
+}
+
+/* Session-level bound on ANE load cycles. The 24B119 panic runs each
+ * pushed well past 1500 before the kernel aborted, so this converts the
+ * crash into a clean app-level failure with a clear log line. */
+- (BOOL)checkSessionLoadCap:(NSString *)op error:(NSError **)error {
+    if (_sessionModelLoadCount < kBulkReadSessionModelLoadLimit) {
+        return YES;
+    }
+    return [self fail:[NSString stringWithFormat:
+        @"%@ exceeded the session ANE load cap (%lu loads); aborting to "
+        "avoid the known kernel panic. Reboot and run again.",
+        op, (unsigned long)kBulkReadSessionModelLoadLimit]
+        code:22 error:error];
+}
+
 - (BOOL)expectedFailResult:(KRWModelLoadResult *)result
                         op:(NSString *)op
                      error:(NSError **)error {
@@ -2312,6 +2355,25 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             @"%@ did not reach the pinned post-store failure: loaded=%d handle=%llu error=%@",
             op, result.loaded, result.programHandle,
             result.errorChain ?: @"missing-result"] code:22 error:error];
+    }
+    /* Stage-4 rejections that come in a sustained burst mark an exhausted
+     * ANE carve-out. The 24B119 panic runs each logged dozens of these
+     * before the kernel aborted in a physical-aperture copy, so stop the
+     * session cleanly instead of feeding the driver more loads. */
+    if (++_aneStage4RejectCount == 1 ||
+        ElapsedMilliseconds(_aneStage4RejectWindowStart) > 60000) {
+        _aneStage4RejectWindowStart = mach_absolute_time();
+    }
+    if (_aneStage4RejectCount >= kBulkReadStage4RejectBurstLimit) {
+        [self emit:[NSString stringWithFormat:
+            @"ANE BURST LIMIT rejects=%lu window_ms=%llu op=%@",
+            (unsigned long)_aneStage4RejectCount,
+            ElapsedMilliseconds(_aneStage4RejectWindowStart), op]];
+        return [self fail:
+            @"ANE program loads are failing in a sustained burst; "
+            "aborting the session to avoid the known kernel panic. "
+            "Wait for memory pressure to settle and run again."
+            code:22 error:error];
     }
     return YES;
 }
@@ -2390,6 +2452,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
              loadResult:(KRWModelLoadResult * _Nullable * _Nullable)loadResult
                   error:(NSError **)error {
     if (loadResult) *loadResult = nil;
+    if (![self checkSessionLoadCap:@"zero64" error:error]) return NO;
     if (![self validateAlignedWriteAddress:address error:error]) return NO;
     if (_profile->zeroMapCount == 2 &&
         ![self prepareZeroRedirectScratchWithError:error]) return NO;
@@ -2465,8 +2528,8 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     uint64_t operationStart = mach_absolute_time();
     [self emit:[NSString stringWithFormat:@"zero64 begin target=%@", Hex64(address)]];
     KRWModelLoadResult *result = [_transport loadModelData:model
-        tag:[NSString stringWithFormat:@"zero-%016llx", address] error:error];
     if (!result) return [self fail:@"zero64 transport failure" code:25 error:error];
+    [self noteModelLoadIssued:result];
     // The native H12 runtime graph is structurally complete, so the parser
     // returns a live program after processing the malicious PlanarMap pair.
     // Pin that completion shape as tightly as the legacy post-store reject:
@@ -2497,6 +2560,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                   loadResult:(KRWModelLoadResult * _Nullable * _Nullable)loadResult
                        error:(NSError **)error {
     if (loadResult) *loadResult = nil;
+    if (![self checkSessionLoadCap:@"write64_max" error:error]) return NO;
     if (![self validateMaxWriteAddress:address error:error]) return NO;
     if (_profile->writeLowPlane == 0 || _profile->writeHighPlane == 0) {
         return [self fail:@"write carrier is not pinned for this build"
@@ -2562,9 +2626,8 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     NSString *maxTag = _suppressLogging ? @"maxq" :
         [NSString stringWithFormat:@"max-%016llx-%016llx", address, value];
     KRWModelLoadResult *result = [_transport loadModelData:model
-        tag:maxTag
-        error:error];
     if (!result) return [self fail:@"write64_max transport failure" code:27 error:error];
+    [self noteModelLoadIssued:result];
     BOOL h18Completed = _profile->zeroMapCount == 2 &&
         !result.exceptionRaised && result.loaded && result.programHandle != 0 &&
         result.numInputs == 7 && result.numOutputs == 1;
@@ -2948,6 +3011,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             @"write64_exact is unavailable for a read-only profile"
                          code:72 error:error];
     }
+    if (![self checkSessionLoadCap:@"write64_exact" error:error]) return NO;
     if (![self validateAlignedWriteAddress:address error:error]) return NO;
     uint64_t targetEnd = 0;
     if (__builtin_add_overflow(address, 8ULL, &targetEnd) ||
@@ -3169,6 +3233,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     KRWModelLoadResult *result = [_transport loadModelData:model
         tag:[NSString stringWithFormat:@"exact-%016llx-%016llx",
             address, value] error:error];
+    if (result) [self noteModelLoadIssued:result];
     [self emit:[NSString stringWithFormat:
         @"write64_exact transport loaded=%d exception=%d handle=%llu inputs=%u outputs=%u error=%@ allow_completed=%d",
         result.loaded, result.exceptionRaised, result.programHandle,
@@ -3414,6 +3479,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                             value:(uint64_t *)value
                             error:(NSError **)error {
     uint64_t readStart = mach_absolute_time();
+    if (![self checkSessionLoadCap:@"kread64" error:error]) return NO;
     if (!self.ready && ![self initializeWithError:error]) return NO;
     if (![self prepareReadContextForTarget:address error:error]) return NO;
     const BOOL h12NativeReadCarrier =
@@ -3597,6 +3663,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     KRWModelLoadResult *result = [_transport loadModelData:model
         tag:[NSString stringWithFormat:@"read-%016llx", address]
         error:&transportError];
+    if (result) [self noteModelLoadIssued:result];
     uint64_t carrierMs = ElapsedMilliseconds(carrierStart);
 
     kern_return_t copyoutReturn = KERN_FAILURE;
@@ -6011,6 +6078,9 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     _bulkReadValuePollCount = 0;
     _bulkReadSessionStartTicks = 0;
     _bulkReadBufferedLogging = NO;
+    _aneStage4RejectCount = 0;
+    _aneStage4RejectWindowStart = 0;
+    _sessionModelLoadCount = 0;
     [_transport endBufferedJournal];
     [self emit:[NSString stringWithFormat:
         @"KBULK END windows=%lu pointer_restored=1 ack_restored=1 controls_rearmed=1 elapsed_ms=%llu",

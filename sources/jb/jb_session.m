@@ -316,6 +316,28 @@ static int JBFindRootCredSource(uint64_t allproc, uint64_t *rootProcOut,
                                 jb_log_block_t logger)
 {
     const JBiOS27Offsets *o = &kJBiOS27Offsets;
+    /* Dump the first 0x80 bytes of the first node before validating it:
+     * the 24B119 walk showed 0xa8-spaced nodes with self-references, so
+     * this snapshot identifies the real node layout offline. */
+    uint64_t dump[16] = {0};
+    uint64_t firstNode = 0;
+    if (JBBulkRead64(allproc, &firstNode) == KRWStatusOK &&
+        JBIsKernelPointer(firstNode)) {
+        for (unsigned w = 0; w < 16; w++) {
+            if (JBBulkRead64(firstNode + 8 * w, &dump[w]) != KRWStatusOK) {
+                break;
+            }
+        }
+        JBLog(logger, @"JB ROOTSRC node dump base=0x%016llx "
+            "q0-3=%016llx %016llx %016llx %016llx", firstNode, dump[0],
+            dump[1], dump[2], dump[3]);
+        JBLog(logger, @"JB ROOTSRC node dump q4-7=%016llx %016llx %016llx %016llx",
+            dump[4], dump[5], dump[6], dump[7]);
+        JBLog(logger, @"JB ROOTSRC node dump q8-11=%016llx %016llx %016llx %016llx",
+            dump[8], dump[9], dump[10], dump[11]);
+        JBLog(logger, @"JB ROOTSRC node dump q12-15=%016llx %016llx %016llx %016llx",
+            dump[12], dump[13], dump[14], dump[15]);
+    }
     uint64_t cur = 0;
     int status = JBBulkRead64(allproc, &cur);
     if (status != KRWStatusOK) return status;

@@ -111,35 +111,16 @@ static const JBiOS27Offsets kJBiOS27Offsets = {
 };
 
 /* allproc candidates in __DATA,__common (zero16), ordered by adrp+add
- * reference count. Probed at runtime: the true head is the one whose
- * first element is proc0 and whose le_prev points back at the head. */
-#define JB_ALLPROC_CANDIDATE_COUNT 15
+ * references from the waitcoll-anchored proc.c functions. Probed at
+ * runtime inside a bulk-read session: the true head is the one whose
+ * first element links back (le_prev == head) and carries a plausible
+ * pid. proc0 is usually unlinked, so the first element is launchd. */
+#define JB_ALLPROC_CANDIDATE_COUNT 4
 static const uint64_t kJBAllProcCandidates[JB_ALLPROC_CANDIDATE_COUNT] = {
-    0xfffffff00b3ddb60ULL, /* 57 refs */
-    0xfffffff00b3e1950ULL, /* 54 refs */
-    0xfffffff00b3e96c0ULL, /* 37 refs */
-    0xfffffff00b38a3d8ULL, /* 36 refs */
-    0xfffffff00b3e1d88ULL, /* 36 refs */
-    0xfffffff00b3e96b8ULL, /* 36 refs */
-    0xfffffff00b3ebd50ULL, /* 36 refs */
-    0xfffffff00b3deca0ULL, /* 35 refs */
-    0xfffffff00b3dcff0ULL, /* 31 refs */
-    0xfffffff00b3e1da8ULL, /* 29 refs */
-    0xfffffff00b3dcfe0ULL, /* 25 refs */
-    0xfffffff00b3e9688ULL, /* 24 refs */
-    0xfffffff00b35e908ULL, /* 23 refs */
-    0xfffffff00b390c60ULL, /* 22 refs */
-    0xfffffff00b3a9888ULL, /* previous claim, 34 refs */
-};
-
-/* kernproc candidates in __DATA_CONST,__const (zero8, initproc at +8),
- * ordered by reference count. Probed at runtime via proc_ro -> ucred and
- * a uid==0 check. */
-#define JB_KERNPROC_CANDIDATE_COUNT 3
-static const uint64_t kJBKernProcCandidates[JB_KERNPROC_CANDIDATE_COUNT] = {
-    0xfffffff007cfc988ULL, /* 79 refs */
-    0xfffffff007d9d720ULL, /* 75 refs */
-    0xfffffff007cfc990ULL, /* 39 refs */
+    0xfffffff00b39e318ULL, /* 21 refs from waitcoll func */
+    0xfffffff00b39e320ULL, /* 7 refs, adjacent to allproc guess */
+    0xfffffff00b3a9888ULL, /* 5 refs from waitcoll func */
+    0xfffffff00b3e96a8ULL, /* 18 refs (previous top-scan claim) */
 };
 
 /* csflags bits (XNU bsd_sys/codesign.h). */

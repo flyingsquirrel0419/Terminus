@@ -96,6 +96,7 @@ static const NSUInteger kBulkReadPollLimit = 524288;
  * copy; a clean session bound converts that crash into an app error. */
 static const NSUInteger kBulkReadSessionModelLoadLimit = 1200;
 static const NSUInteger kBulkReadStage4RejectBurstLimit = 12;
+static const uint64_t kBulkReadStage4RejectWindowMs = 15ULL * 1000ULL;
 static const uint64_t kBulkReadSessionLimitMilliseconds =
     30ULL * 60ULL * 1000ULL;
 static const size_t kObservedWriteBufferLimit = 1U << 20;
@@ -2356,19 +2357,26 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             op, result.loaded, result.programHandle,
             result.errorChain ?: @"missing-result"] code:22 error:error];
     }
-    /* Stage-4 rejections that come in a sustained burst mark an exhausted
-     * ANE carve-out. The 24B119 panic runs each logged dozens of these
-     * before the kernel aborted in a physical-aperture copy, so stop the
-     * session cleanly instead of feeding the driver more loads. */
-    if (++_aneStage4RejectCount == 1 ||
+    /* Stage-4 rejections arrive in two shapes. A fresh boot rejects every
+     * early load while the ANE carve-out warms up (the 24B119 fresh-boot
+     * run hit 12 rejects in 933 ms and recovered semantics we never see
+     * later), so pace those with a short sleep. A sustained burst that
+     * keeps failing for many seconds marks an exhausted or wedged driver
+     * — the state that preceded the physical-aperture panic — and must
+     * abort the session. */
+    ++_aneStage4RejectCount;
+    if (_aneStage4RejectCount == 1 ||
         ElapsedMilliseconds(_aneStage4RejectWindowStart) > 60000) {
         _aneStage4RejectWindowStart = mach_absolute_time();
+        _aneStage4RejectCount = 1;
     }
-    if (_aneStage4RejectCount >= kBulkReadStage4RejectBurstLimit) {
+    usleep(250 * 1000);
+    uint64_t windowMs = ElapsedMilliseconds(_aneStage4RejectWindowStart);
+    if (_aneStage4RejectCount >= kBulkReadStage4RejectBurstLimit &&
+        windowMs >= kBulkReadStage4RejectWindowMs) {
         [self emit:[NSString stringWithFormat:
             @"ANE BURST LIMIT rejects=%lu window_ms=%llu op=%@",
-            (unsigned long)_aneStage4RejectCount,
-            ElapsedMilliseconds(_aneStage4RejectWindowStart), op]];
+            (unsigned long)_aneStage4RejectCount, windowMs, op]];
         return [self fail:
             @"ANE program loads are failing in a sustained burst; "
             "aborting the session to avoid the known kernel panic. "

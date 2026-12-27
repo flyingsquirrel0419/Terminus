@@ -4250,7 +4250,15 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     NSString *route = nil;
     KRWModelLoadResult *zeroResult = nil;
     KRWModelLoadResult *maxResult = nil;
-    if (monotonic) {
+    if (self.capabilities & KRWCapabilityArbitraryMappedWrite) {
+        /* Prefer the single-store exact carrier for the pointer field:
+         * the four 24B119 panics all showed a torn data pointer (upper
+         * half from our store, lower half from a kernel counter update),
+         * and every extra store on this field widens that race window. */
+        route = @"direct-exact";
+        issued = [self write64AtAddress:_bulkReadControl + 0x18
+                                  value:value error:error];
+    } else if (monotonic) {
         route = @"monotonic-max";
         issued = [self write64MaxAtAddress:_bulkReadControl + 0x18
                                      value:value loadResult:&maxResult

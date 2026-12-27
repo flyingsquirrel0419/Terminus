@@ -179,8 +179,9 @@ static NSString *SystemValue(const char *name)
      * not warn. */
     NSString *statePath = [NSHomeDirectory()
         stringByAppendingPathComponent:@"Documents/terminus-state.txt"];
-    [[@"clean" dataUsingEncoding:NSUTF8StringEncoding]
-        writeToFile:statePath atomically:YES];
+    NSDictionary *cleanMarker = @{@"state": @"clean",
+        @"boot": SystemValue("kern.bootsessionuuid") ?: @""};
+    [cleanMarker writeToFile:statePath atomically:YES];
     dispatch_async(dispatch_get_main_queue(), ^{
         self.running = NO;
         self.runButton.enabled = status != KRWStatusOK;
@@ -205,14 +206,25 @@ static NSString *SystemValue(const char *name)
     NSString *prevState = [NSString
         stringWithContentsOfFile:statePath encoding:NSUTF8StringEncoding
         error:NULL];
-    if ([prevState isEqualToString:@"running"]) {
-        [self append:@"WARNING: the previous run died without cleanup "
-            "(kernel panic). The kernel's statistics relay may still hold "
-            "poisoned state; another process can panic until you reboot. "
-            "Reboot before running again for best results."];
+    /* The marker alone can't tell "died without cleanup" from "died,
+     * then rebooted" - the file survives reboots. Store the boot session
+     * UUID alongside: a different session means the kernel restarted,
+     * so the previous run's kernel state is gone. */
+    NSString *bootSession = SystemValue("kern.bootsessionuuid");
+    NSDictionary *marker = [NSDictionary
+        dictionaryWithContentsOfFile:statePath];
+    BOOL sameBoot = marker &&
+        [marker[@"boot"] isKindOfClass:[NSString class]] &&
+        [marker[@"boot"] isEqualToString:bootSession];
+    if ([marker[@"state"] isEqualToString:@"running"] && sameBoot) {
+        [self append:@"WARNING: the previous run on this boot died "
+            "without cleanup. The kernel may hold poisoned state; "
+            "another process can panic until you reboot. Reboot before "
+            "running again for best results."];
     }
-    [[@"running" dataUsingEncoding:NSUTF8StringEncoding]
-        writeToFile:statePath atomically:YES];
+    NSDictionary *markerData = @{@"state": @"running",
+        @"boot": bootSession ?: @""};
+    [markerData writeToFile:statePath atomically:YES];
     [self append:@"Resolving KASLR and preparing the kernel primitive."];
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{

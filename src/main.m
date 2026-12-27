@@ -2,6 +2,7 @@
 #import "krw.h"
 
 #import <UIKit/UIKit.h>
+#import <fcntl.h>
 #import <unistd.h>
 #import <sys/sysctl.h>
 
@@ -96,6 +97,22 @@ static NSString *SystemValue(const char *name)
 {
     self.output.text = [self.output.text stringByAppendingFormat:@"%@\n", line];
     [self.output scrollRangeToVisible:NSMakeRange(self.output.text.length, 0)];
+    /* Mirror every line to disk with O_SYNC: a kernel panic kills the app
+     * without flushing the page cache, so only synced writes survive the
+     * reboot and show what the run did right before the panic. */
+    static int logFd = -1;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSString *path = [NSHomeDirectory()
+            stringByAppendingPathComponent:@"Documents/terminus-run.log"];
+        logFd = open(path.fileSystemRepresentation,
+                     O_WRONLY | O_CREAT | O_APPEND | O_SYNC, 0644);
+    });
+    if (logFd >= 0) {
+        NSData *data = [[line stringByAppendingString:@"\n"]
+            dataUsingEncoding:NSUTF8StringEncoding];
+        write(logFd, data.bytes, data.length);
+    }
 }
 
 - (void)flushLogs

@@ -64,11 +64,12 @@ typedef struct {
     uint32_t txm_allow_invalid;/* 0x30 allowsInvalidCode */
 
     /* Static kernel data for iPhone16,1 24B119. allproc/kernproc were
-     * located by adrp+add cross-reference against the waitcoll string
-     * anchor in __TEXT_EXEC (allproc=34 refs, zombproc=+0x10 with 5 refs,
-     * both zero16 in __DATA,__common). kernproc=79 refs in
-     * __DATA_CONST,__const zero8 slot, initproc at +8 with 39 refs.
-     * Runtime address = static + slide. */
+     * located by adrp+add cross-reference, but several zero-initialized
+     * list heads share the same reference pattern, so a single static
+     * claim is ambiguous (the first claim failed the runtime back-pointer
+     * check). Runtime resolution probes the candidate tables below and
+     * keeps the first head that validates; these single values are kept
+     * for reference only. Runtime address = static + slide. */
     uint64_t allproc_static;   /* 0xfffffff00b3a9888 */
     uint64_t kernproc_static;  /* 0xfffffff007cfc988 */
 } JBiOS27Offsets;
@@ -107,6 +108,38 @@ static const JBiOS27Offsets kJBiOS27Offsets = {
 
     .allproc_static = 0xfffffff00b3a9888ULL,
     .kernproc_static = 0xfffffff007cfc988ULL,
+};
+
+/* allproc candidates in __DATA,__common (zero16), ordered by adrp+add
+ * reference count. Probed at runtime: the true head is the one whose
+ * first element is proc0 and whose le_prev points back at the head. */
+#define JB_ALLPROC_CANDIDATE_COUNT 15
+static const uint64_t kJBAllProcCandidates[JB_ALLPROC_CANDIDATE_COUNT] = {
+    0xfffffff00b3ddb60ULL, /* 57 refs */
+    0xfffffff00b3e1950ULL, /* 54 refs */
+    0xfffffff00b3e96c0ULL, /* 37 refs */
+    0xfffffff00b38a3d8ULL, /* 36 refs */
+    0xfffffff00b3e1d88ULL, /* 36 refs */
+    0xfffffff00b3e96b8ULL, /* 36 refs */
+    0xfffffff00b3ebd50ULL, /* 36 refs */
+    0xfffffff00b3deca0ULL, /* 35 refs */
+    0xfffffff00b3dcff0ULL, /* 31 refs */
+    0xfffffff00b3e1da8ULL, /* 29 refs */
+    0xfffffff00b3dcfe0ULL, /* 25 refs */
+    0xfffffff00b3e9688ULL, /* 24 refs */
+    0xfffffff00b35e908ULL, /* 23 refs */
+    0xfffffff00b390c60ULL, /* 22 refs */
+    0xfffffff00b3a9888ULL, /* previous claim, 34 refs */
+};
+
+/* kernproc candidates in __DATA_CONST,__const (zero8, initproc at +8),
+ * ordered by reference count. Probed at runtime via proc_ro -> ucred and
+ * a uid==0 check. */
+#define JB_KERNPROC_CANDIDATE_COUNT 3
+static const uint64_t kJBKernProcCandidates[JB_KERNPROC_CANDIDATE_COUNT] = {
+    0xfffffff007cfc988ULL, /* 79 refs */
+    0xfffffff007d9d720ULL, /* 75 refs */
+    0xfffffff007cfc990ULL, /* 39 refs */
 };
 
 /* csflags bits (XNU bsd_sys/codesign.h). */

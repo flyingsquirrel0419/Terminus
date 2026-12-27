@@ -320,6 +320,9 @@ static int JBResolveAllProcFromKernProc(uint64_t slide,
         uint64_t proc0 = 0;
         if (JBBulkRead64(slot, &proc0) != KRWStatusOK) continue;
         if (!JBIsKernelPointer(proc0)) {
+            /* A non-kernel value still tells us what lives at the slot:
+             * the 24B119 allproc scan found a string constant where a
+             * zero was expected, so log it verbatim. */
             JBLog(logger, @"JB KERNPROC slot %u =0x%016llx not-kptr", i,
                 proc0);
             continue;

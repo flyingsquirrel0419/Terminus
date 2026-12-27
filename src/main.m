@@ -174,6 +174,13 @@ static NSString *SystemValue(const char *name)
 
 - (void)finish:(int)status
 {
+    /* Reaching finish means cleanup ran (or no kernel state was left
+     * dirty); clear the poisoned-state marker so the next launch does
+     * not warn. */
+    NSString *statePath = [NSHomeDirectory()
+        stringByAppendingPathComponent:@"Documents/terminus-state.txt"];
+    [statePath writeData:[@"clean" dataUsingEncoding:NSUTF8StringEncoding]
+               atomically:YES];
     dispatch_async(dispatch_get_main_queue(), ^{
         self.running = NO;
         self.runButton.enabled = status != KRWStatusOK;
@@ -190,6 +197,22 @@ static NSString *SystemValue(const char *name)
     self.output.text = self.headerText;
     [self.runButton setTitle:@"INITIALIZING" forState:UIControlStateNormal];
     [self appendStage:@"1/3  Initialize"];
+    /* A run that dies without cleanup (kernel panic) leaves the relay
+     * poisoned: the next host_statistics64 caller - any process - faults
+     * until reboot. Persist the lifecycle so the next launch can warn. */
+    NSString *statePath = [NSHomeDirectory()
+        stringByAppendingPathComponent:@"Documents/terminus-state.txt"];
+    NSString *prevState = [NSString
+        stringWithContentsOfFile:statePath encoding:NSUTF8StringEncoding
+        error:NULL];
+    if ([prevState isEqualToString:@"running"]) {
+        [self append:@"WARNING: the previous run died without cleanup "
+            "(kernel panic). The kernel's statistics relay may still hold "
+            "poisoned state; another process can panic until you reboot. "
+            "Reboot before running again for best results."];
+    }
+    [statePath writeData:[@"running" dataUsingEncoding:NSUTF8StringEncoding]
+               atomically:YES];
     [self append:@"Resolving KASLR and preparing the kernel primitive."];
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{

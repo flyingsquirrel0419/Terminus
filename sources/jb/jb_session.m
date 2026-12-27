@@ -305,6 +305,53 @@ static int JBAllProcCandidateMatches(uint64_t allproc, uint64_t *headOut,
     return 1;
 }
 
+/* Probes kernproc slot candidates: each holds a proc_t written at boot.
+ * The pointed-to proc0's le_prev (proc + proc_list_prev) stores
+ * &allproc.lh_first, which equals &allproc because lh_first is the
+ * struct's first member. Logs every probe's raw values; accepts a slot
+ * only when the full chain checks out. */
+static int JBResolveAllProcFromKernProc(uint64_t slide,
+                                        uint64_t *allprocOut,
+                                        jb_log_block_t logger)
+{
+    const JBiOS27Offsets *o = &kJBiOS27Offsets;
+    for (unsigned i = 0; i < JB_KERNPROC_CANDIDATE_COUNT; i++) {
+        uint64_t slot = kJBKernProcCandidates[i] + slide;
+        uint64_t proc0 = 0;
+        if (JBBulkRead64(slot, &proc0) != KRWStatusOK) continue;
+        if (!JBIsKernelPointer(proc0)) {
+            JBLog(logger, @"JB KERNPROC slot %u =0x%016llx not-kptr", i,
+                proc0);
+            continue;
+        }
+        uint32_t pid = UINT32_MAX;
+        uint64_t next = 0, prev = 0;
+        if (JBBulkRead32(proc0 + o->proc_pid, &pid) != KRWStatusOK ||
+            JBBulkRead64(proc0 + o->proc_list_next, &next) != KRWStatusOK ||
+            JBBulkRead64(proc0 + o->proc_list_prev, &prev) != KRWStatusOK) {
+            JBLog(logger, @"JB KERNPROC slot %u proc0=0x%016llx read FAIL",
+                i, proc0);
+            continue;
+        }
+        JBLog(logger, @"JB KERNPROC slot %u proc0=0x%016llx pid=%u "
+            "next=0x%016llx prev=0x%016llx", i, proc0, pid, next, prev);
+        if (pid != 0 || !JBIsKernelPointer(prev) || !JBIsKernelPointer(next)) {
+            continue;
+        }
+        uint64_t first = 0;
+        if (JBBulkRead64(prev, &first) != KRWStatusOK || first != proc0) {
+            JBLog(logger, @"JB KERNPROC slot %u allproc=0x%016llx does not "
+                "loop to proc0", i, prev);
+            continue;
+        }
+        JBLog(logger, @"JB KERNPROC slot %u derived allproc=0x%016llx "
+            "from proc0=0x%016llx", i, prev, proc0);
+        *allprocOut = prev;
+        return KRWStatusOK;
+    }
+    return JBFail(@"no kernproc candidate validated");
+}
+
 /* Finds the real allproc among the static candidates. A wrong claim fails
  * here (the 24B119 run showed head=0 for the wrong slot), so every
  * candidate is probed read-only and raw head values are logged for any
@@ -313,6 +360,10 @@ static int JBAllProcCandidateMatches(uint64_t allproc, uint64_t *headOut,
 static int JBResolveAllProc(uint64_t slide, uint64_t *allprocOut,
                             jb_log_block_t logger)
 {
+    if (JBResolveAllProcFromKernProc(slide, allprocOut, logger) ==
+        KRWStatusOK) {
+        return KRWStatusOK;
+    }
     for (unsigned i = 0; i < JB_ALLPROC_CANDIDATE_COUNT; i++) {
         uint64_t candidate = kJBAllProcCandidates[i] + slide;
         uint64_t head = 0;

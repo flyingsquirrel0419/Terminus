@@ -127,6 +127,19 @@ static const uint64_t kJBAllProcCandidates[JB_ALLPROC_CANDIDATE_COUNT] = {
     0xfffffff00b3acdc0ULL, /* 612 refs, single high-traffic slot */
 };
 
+/* kernproc slot candidates in __DATA_CONST,__const (SECURITY_READ_ONLY_LATE
+ * proc_t pointer, zero in the static image, written once at boot). Ranked
+ * by adrp+ldr reference counts in the 24B119 kernelcache. Probed at
+ * runtime before the allproc table: the pointed-to proc's le_prev IS
+ * &allproc.lh_first, so one kernproc hit derives allproc directly. */
+#define JB_KERNPROC_CANDIDATE_COUNT 4
+static const uint64_t kJBKernProcCandidates[JB_KERNPROC_CANDIDATE_COUNT] = {
+    0xfffffff007d9b200ULL, /* 1283 ldr refs */
+    0xfffffff007d9a5f0ULL, /* 969 ldr refs */
+    0xfffffff007d9b4a0ULL, /* 966 ldr refs, PAC'd ptr before */
+    0xfffffff007d582b0ULL, /* 534 ldr refs */
+};
+
 /* csflags bits (XNU bsd_sys/codesign.h). */
 #define JB_CS_HARD 0x00000100u
 #define JB_CS_KILL 0x00000200u

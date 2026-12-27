@@ -221,14 +221,34 @@ static int JBAllProcCandidateMatches(uint64_t allproc, jb_log_block_t logger)
     const JBiOS27Offsets *o = &kJBiOS27Offsets;
     uint64_t first = 0, prev = 0;
     uint32_t pid = UINT32_MAX;
-    if (JBBulkRead64(allproc, &first) != KRWStatusOK) return 0;
-    if (!JBIsKernelPointer(first)) return 0;
-    if (JBBulkRead64(first + o->proc_list_prev, &prev) != KRWStatusOK) {
+    if (JBBulkRead64(allproc, &first) != KRWStatusOK) {
+        JBLog(logger, @"JB ALLPROC cand head-read FAIL");
         return 0;
     }
-    if (prev != allproc) return 0;
-    if (JBBulkRead32(first + o->proc_pid, &pid) != KRWStatusOK) return 0;
-    if (pid > 99999) return 0;
+    if (!JBIsKernelPointer(first)) {
+        JBLog(logger, @"JB ALLPROC cand first=0x%016llx not-kptr", first);
+        return 0;
+    }
+    if (JBBulkRead64(first + o->proc_list_prev, &prev) != KRWStatusOK) {
+        JBLog(logger, @"JB ALLPROC cand prev-read FAIL first=0x%016llx",
+            first);
+        return 0;
+    }
+    if (prev != allproc) {
+        JBLog(logger, @"JB ALLPROC cand le_prev mismatch head=0x%016llx "
+            "first=0x%016llx prev=0x%016llx", allproc, first, prev);
+        return 0;
+    }
+    if (JBBulkRead32(first + o->proc_pid, &pid) != KRWStatusOK) {
+        JBLog(logger, @"JB ALLPROC cand pid-read FAIL first=0x%016llx",
+            first);
+        return 0;
+    }
+    if (pid > 99999) {
+        JBLog(logger, @"JB ALLPROC cand pid=%u implausible first=0x%016llx",
+            pid, first);
+        return 0;
+    }
     JBLog(logger, @"JB ALLPROC head=0x%016llx firstpid=%u", first, pid);
     return 1;
 }
@@ -244,18 +264,12 @@ static int JBResolveAllProc(uint64_t slide, uint64_t *allprocOut,
     for (unsigned i = 0; i < JB_ALLPROC_CANDIDATE_COUNT; i++) {
         uint64_t candidate = kJBAllProcCandidates[i] + slide;
         uint64_t head = 0;
-        if (JBBulkRead64(candidate, &head) == KRWStatusOK) {
-            JBLog(logger, @"JB ALLPROC candidate %u static=0x%016llx head=0x%016llx",
-                i, kJBAllProcCandidates[i], head);
-        }
         if (JBAllProcCandidateMatches(candidate, logger)) {
             *allprocOut = candidate;
             JBLog(logger, @"JB ALLPROC candidate %u matched static=0x%016llx",
                 i, kJBAllProcCandidates[i]);
             return KRWStatusOK;
         }
-        JBLog(logger, @"JB ALLPROC candidate %u static=0x%016llx head=0x%016llx",
-            i, kJBAllProcCandidates[i], head);
     }
     return JBFail(@"no allproc candidate validated");
 }

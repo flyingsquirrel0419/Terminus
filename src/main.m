@@ -93,13 +93,11 @@ static NSString *SystemValue(const char *name)
     [self run];
 }
 
-- (void)appendNow:(NSString *)line
+- (void)writeLogLineToDisk:(NSString *)line
 {
-    self.output.text = [self.output.text stringByAppendingFormat:@"%@\n", line];
-    [self.output scrollRangeToVisible:NSMakeRange(self.output.text.length, 0)];
-    /* Mirror every line to disk with O_SYNC: a kernel panic kills the app
-     * without flushing the page cache, so only synced writes survive the
-     * reboot and show what the run did right before the panic. */
+    /* O_SYNC write from the CALLING thread: a kernel panic kills every
+     * pending main-queue block, so a log that waits for the UI hop loses
+     * everything written in the last moments. Disk first, UI second. */
     static int logFd = -1;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
@@ -108,32 +106,48 @@ static NSString *SystemValue(const char *name)
         logFd = open(path.fileSystemRepresentation,
                      O_WRONLY | O_CREAT | O_APPEND | O_SYNC, 0644);
     });
-    if (logFd >= 0) {
-        NSData *data = [[line stringByAppendingString:@"\n"]
-            dataUsingEncoding:NSUTF8StringEncoding];
-        write(logFd, data.bytes, data.length);
-    }
+    if (logFd < 0) return;
+    NSData *data = [[line stringByAppendingString:@"\n"]
+        dataUsingEncoding:NSUTF8StringEncoding];
+    write(logFd, data.bytes, data.length);
+}
+
+- (void)appendNow:(NSString *)line
+{
+    [self writeLogLineToDisk:line];
+    [self appendUiOnly:line];
+}
+
+- (void)appendUiOnly:(NSString *)line
+{
+    self.output.text = [self.output.text stringByAppendingFormat:@"%@\n", line];
+    [self.output scrollRangeToVisible:NSMakeRange(self.output.text.length, 0)];
 }
 
 - (void)flushLogs
 {
     if (!self.pendingLogs.count) return;
-    [self appendNow:[self.pendingLogs componentsJoinedByString:@"\n"]];
+    [self appendUiOnly:[self.pendingLogs componentsJoinedByString:@"\n"]];
     [self.pendingLogs removeAllObjects];
 }
 
 - (void)append:(NSString *)line
 {
     if (!line.length) return;
+    /* Disk write happens here, on the calling thread; only the UI text
+     * update defers to the main queue. */
+    [self writeLogLineToDisk:line];
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self flushLogs];
-        [self appendNow:line];
+        [self appendUiOnly:line];
     });
 }
 
 - (void)appendLog:(NSString *)line
 {
     if (!line.length) return;
+    /* Kernel-log lines from the worker thread hit the disk immediately,
+     * then get batched for the UI only. */
+    [self writeLogLineToDisk:line];
     dispatch_async(dispatch_get_main_queue(), ^{
         [self.pendingLogs addObject:line];
         if (self.logFlushPending) return;

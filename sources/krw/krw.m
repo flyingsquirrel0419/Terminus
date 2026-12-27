@@ -95,8 +95,8 @@ static const NSUInteger kBulkReadPollLimit = 524288;
  * 1500 model loads each before the kernel aborted in a physical-aperture
  * copy; a clean session bound converts that crash into an app error. */
 static const NSUInteger kBulkReadSessionModelLoadLimit = 1200;
-static const NSUInteger kBulkReadStage4RejectBurstLimit = 12;
-static const uint64_t kBulkReadStage4RejectWindowMs = 15ULL * 1000ULL;
+static const NSUInteger kBulkReadStage4RejectBurstLimit = 20;
+static const uint64_t kBulkReadStage4RejectWindowMs = 45ULL * 1000ULL;
 static const uint64_t kBulkReadSessionLimitMilliseconds =
     30ULL * 60ULL * 1000ULL;
 static const size_t kObservedWriteBufferLimit = 1U << 20;
@@ -830,6 +830,7 @@ static BOOL RelayBytesEqual(NSData *left, NSData *right,
      * driver through more load/unload cycles. */
     NSUInteger _aneStage4RejectCount;
     uint64_t _aneStage4RejectWindowStart;
+    uint64_t _aneStage4BackoffMs;
     NSUInteger _sessionModelLoadCount;
     // Keep setup records in order and sync them at bounded checkpoints.
     // This covers the exact-write scratch and the later socket bootstrap.
@@ -2360,17 +2361,21 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     /* Stage-4 rejections arrive in two shapes. A fresh boot rejects every
      * early load while the ANE carve-out warms up (the 24B119 fresh-boot
      * run hit 12 rejects in 933 ms and recovered semantics we never see
-     * later), so pace those with a short sleep. A sustained burst that
-     * keeps failing for many seconds marks an exhausted or wedged driver
-     * — the state that preceded the physical-aperture panic — and must
-     * abort the session. */
+     * later), and the driver can also wedge for a while mid-session: the
+     * second 24B119 run saw four fast writes succeed, then every load
+     * fail for 15 straight seconds. Pace rejections with exponential
+     * backoff so the session rides out power-saving sleeps, and abort
+     * only when the burst persists past the abort window. */
     ++_aneStage4RejectCount;
     if (_aneStage4RejectCount == 1 ||
         ElapsedMilliseconds(_aneStage4RejectWindowStart) > 60000) {
         _aneStage4RejectWindowStart = mach_absolute_time();
         _aneStage4RejectCount = 1;
+        _aneStage4BackoffMs = 250;
+    } else if (_aneStage4BackoffMs < 5000) {
+        _aneStage4BackoffMs *= 2;
     }
-    usleep(250 * 1000);
+    usleep((useconds_t)_aneStage4BackoffMs * 1000);
     uint64_t windowMs = ElapsedMilliseconds(_aneStage4RejectWindowStart);
     if (_aneStage4RejectCount >= kBulkReadStage4RejectBurstLimit &&
         windowMs >= kBulkReadStage4RejectWindowMs) {

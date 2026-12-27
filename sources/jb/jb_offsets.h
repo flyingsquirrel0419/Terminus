@@ -114,13 +114,18 @@ static const JBiOS27Offsets kJBiOS27Offsets = {
  * references from the waitcoll-anchored proc.c functions. Probed at
  * runtime inside a bulk-read session: the true head is the one whose
  * first element links back (le_prev == head) and carries a plausible
- * pid. proc0 is usually unlinked, so the first element is launchd. */
-#define JB_ALLPROC_CANDIDATE_COUNT 4
+ * pid. proc0 is usually unlinked, so the first element is launchd.
+ * Candidate 4 was recovered at runtime on the 24B119 run: slots 0/1
+ * resolved to launchd whose le_prev pointed back at 0xfffffff00b4bfe00,
+ * which validated as the head (lh_first loops back, no pid at the head
+ * slot). Added so later runs hit it directly. */
+#define JB_ALLPROC_CANDIDATE_COUNT 5
 static const uint64_t kJBAllProcCandidates[JB_ALLPROC_CANDIDATE_COUNT] = {
     0xfffffff00b39e318ULL, /* 21 refs from waitcoll func */
     0xfffffff00b39e320ULL, /* 7 refs, adjacent to allproc guess */
     0xfffffff00b3a9888ULL, /* 5 refs from waitcoll func */
     0xfffffff00b3e96a8ULL, /* 18 refs (previous top-scan claim) */
+    0xfffffff00b4bfe00ULL, /* le_prev-recovered head, 24B119 run */
 };
 
 /* csflags bits (XNU bsd_sys/codesign.h). */

@@ -95,21 +95,25 @@ static NSString *SystemValue(const char *name)
 
 - (void)writeLogLineToDisk:(NSString *)line
 {
-    /* O_SYNC write from the CALLING thread: a kernel panic kills every
-     * pending main-queue block, so a log that waits for the UI hop loses
-     * everything written in the last moments. Disk first, UI second. */
-    static int logFd = -1;
+    /* Called on the logging thread, before any UI hop: a kernel panic
+     * kills pending main-queue blocks, so the disk copy must already
+     * hold the line. The log is rewritten atomically per line - the
+     * append-fd variant silently failed under the LiveContainer sandbox
+     * on one device (0 KB after a fast panic), and a full rewrite makes
+     * the on-disk state independent of any long-lived descriptor. */
+    static NSMutableArray<NSString *> *diskLines;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
+        diskLines = [NSMutableArray array];
+    });
+    @synchronized (diskLines) {
+        [diskLines addObject:line];
         NSString *path = [NSHomeDirectory()
             stringByAppendingPathComponent:@"Documents/terminus-run.log"];
-        logFd = open(path.fileSystemRepresentation,
-                     O_WRONLY | O_CREAT | O_APPEND | O_SYNC, 0644);
-    });
-    if (logFd < 0) return;
-    NSData *data = [[line stringByAppendingString:@"\n"]
-        dataUsingEncoding:NSUTF8StringEncoding];
-    write(logFd, data.bytes, data.length);
+        [[diskLines componentsJoinedByString:@"\n"]
+            writeToFile:path atomically:YES encoding:NSUTF8StringEncoding
+        error:NULL];
+    }
 }
 
 - (void)appendNow:(NSString *)line
@@ -206,25 +210,11 @@ static NSString *SystemValue(const char *name)
     NSString *prevState = [NSString
         stringWithContentsOfFile:statePath encoding:NSUTF8StringEncoding
         error:NULL];
-    /* The marker alone can't tell "died without cleanup" from "died,
-     * then rebooted" - the file survives reboots. Store the boot session
-     * UUID alongside: a different session means the kernel restarted,
-     * so the previous run's kernel state is gone. */
-    NSString *bootSession = SystemValue("kern.bootsessionuuid");
     NSDictionary *marker = [NSDictionary
         dictionaryWithContentsOfFile:statePath];
-    BOOL sameBoot = marker &&
-        [marker[@"boot"] isKindOfClass:[NSString class]] &&
-        [marker[@"boot"] isEqualToString:bootSession];
-    if ([marker[@"state"] isEqualToString:@"running"] && sameBoot) {
-        [self append:@"WARNING: the previous run on this boot died "
-            "without cleanup. The kernel may hold poisoned state; "
-            "another process can panic until you reboot. Reboot before "
-            "running again for best results."];
-    }
-    NSDictionary *markerData = @{@"state": @"running",
-        @"boot": bootSession ?: @""};
-    [markerData writeToFile:statePath atomically:YES];
+    BOOL diedLastRun = [marker[@"state"] isEqualToString:@"running"];
+    [[@"running" dataUsingEncoding:NSUTF8StringEncoding]
+        writeToFile:statePath atomically:YES];
     [self append:@"Resolving KASLR and preparing the kernel primitive."];
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
@@ -241,6 +231,16 @@ static NSString *SystemValue(const char *name)
         int status = krw_init(logger);
 
         if (status == KRWStatusSlideStaged) {
+            /* SlideStaged means the slide cache hit: this is the same
+             * boot as the previous run. If that run died without cleanup,
+             * the relay may still be poisoned - say so before touching
+             * the kernel again. */
+            if (diedLastRun) {
+                [self append:@"WARNING: the previous run on this boot "
+                    "died without cleanup. The kernel may hold poisoned "
+                    "state; another process can panic until you reboot. "
+                    "Reboot before running again for best results."];
+            }
             if (kaslrOnly) {
                 [self appendStage:@"PASS"];
                 [self append:@"KASLR slide resolved and cached for this boot."];

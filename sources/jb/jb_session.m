@@ -249,6 +249,16 @@ static int JBAllProcCandidateMatches(uint64_t allproc, uint64_t *headOut,
                 pid, [NSString stringWithFormat:@"0x%016llx", first]);
             return 0;
         }
+        /* Reject the foreign 0xa8-spaced queue the 24B119 run exposed:
+         * its nodes carry a self-referencing qword at +0x18 and hold
+         * code pointers, unlike procs. */
+        uint64_t selfRef = 0;
+        if (JBBulkRead64(first + 0x18, &selfRef) == KRWStatusOK &&
+            selfRef == first) {
+            JBLog(logger, @"JB ALLPROC cand first=0x%016llx has self-ref "
+                "at +0x18, foreign queue, rejecting", first);
+            return 0;
+        }
         JBLog(logger, @"JB ALLPROC head=0x%016llx firstpid=%u", first, pid);
         *headOut = allproc;
         return 1;
@@ -278,6 +288,15 @@ static int JBAllProcCandidateMatches(uint64_t allproc, uint64_t *headOut,
     if (prevPid <= 99999) {
         JBLog(logger, @"JB ALLPROC cand back slot holds pid %u, likely a "
             "mid-list element, rejecting prev=0x%016llx", prevPid, prev);
+        return 0;
+    }
+    /* Same foreign-queue rejection as the direct path: the 24B119 run
+     * recovered a head from le_prev whose nodes self-reference at +0x18. */
+    uint64_t selfRef = 0;
+    if (JBBulkRead64(first + 0x18, &selfRef) == KRWStatusOK &&
+        selfRef == first) {
+        JBLog(logger, @"JB ALLPROC cand first=0x%016llx has self-ref at "
+            "+0x18, foreign queue, rejecting recovery", first);
         return 0;
     }
     JBLog(logger, @"JB ALLPROC recovered head=0x%016llx from le_prev of "

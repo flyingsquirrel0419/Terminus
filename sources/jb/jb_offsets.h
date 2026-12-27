@@ -110,22 +110,21 @@ static const JBiOS27Offsets kJBiOS27Offsets = {
     .kernproc_static = 0xfffffff007cfc988ULL,
 };
 
-/* allproc candidates in __DATA,__common (zero16), ordered by adrp+add
- * references from the waitcoll-anchored proc.c functions. Probed at
- * runtime inside a bulk-read session: the true head is the one whose
- * first element links back (le_prev == head) and carries a plausible
- * pid. proc0 is usually unlinked, so the first element is launchd.
- * Candidate 4 was recovered at runtime on the 24B119 run: slots 0/1
- * resolved to launchd whose le_prev pointed back at 0xfffffff00b4bfe00,
- * which validated as the head (lh_first loops back, no pid at the head
- * slot). Added so later runs hit it directly. */
-#define JB_ALLPROC_CANDIDATE_COUNT 5
+/* allproc candidates in __DATA,__common/__bss (zero-fill), ranked by
+ * corrected adrp+add/ldr reference counts in the 24B119 kernelcache.
+ * Slots 0/1 pair (648+329 refs) matches the allproc+zombproc adjacency
+ * in kern_proc.c; the runtime 24B119 run showed slot 0 holding a
+ * foreign 0xa8-spaced queue head, so the validator rejects nodes whose
+ * +0x18 field self-references and probes every candidate. */
+#define JB_ALLPROC_CANDIDATE_COUNT 7
 static const uint64_t kJBAllProcCandidates[JB_ALLPROC_CANDIDATE_COUNT] = {
-    0xfffffff00b39e318ULL, /* 21 refs from waitcoll func */
-    0xfffffff00b39e320ULL, /* 7 refs, adjacent to allproc guess */
-    0xfffffff00b3a9888ULL, /* 5 refs from waitcoll func */
-    0xfffffff00b3e96a8ULL, /* 18 refs (previous top-scan claim) */
-    0xfffffff00b4bfe00ULL, /* le_prev-recovered head, 24B119 run */
+    0xfffffff00b39e318ULL, /* 648 refs, pair with 0xb39e320 (329) */
+    0xfffffff00b381180ULL, /* 540 refs, pair with 0xb381188 (276) */
+    0xfffffff00b39dd20ULL, /* 510 refs, pair with 0xb39dd28 (256) */
+    0xfffffff00b3eae50ULL, /* 318 refs, pair with 0xb3eae58 (327) */
+    0xfffffff00b3a9478ULL, /* 326 refs, pair with 0xb3a9480 (204) */
+    0xfffffff00b390c50ULL, /* 652 refs, +0x10 pair 0xb390c60 */
+    0xfffffff00b3acdc0ULL, /* 612 refs, single high-traffic slot */
 };
 
 /* csflags bits (XNU bsd_sys/codesign.h). */

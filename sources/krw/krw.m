@@ -3711,15 +3711,30 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             // Profiles without a safe direct-exact graph restore the owned
             // relay through the bounded bootstrap carrier. H18 alone needs
             // the batch visibility settle below.
-            BOOL composedExact = UsesComposedExactWrite(_profile);
-            BOOL oneRestored =
-                (_bootstrapRestoreOnly || composedExact || profileReadOnly) ?
-                [self bootstrapWrite64AtAddress:relay + offset
-                                          value:Read64(relayBefore, offset)
-                                          error:&oneError] :
-                [self write64ExactAtAddress:relay + offset
-                                      value:Read64(relayBefore, offset)
-                                      error:&oneError];
+            BOOL oneRestored = NO;
+            if (Read64(relayBefore, offset) != UINT64_MAX) {
+                /* Prefer the direct-exact carrier: its model pool exhausts
+                 * independently of the zero/max composed carriers, and
+                 * run13 showed the composed zero carrier refused
+                 * permanently after ~15 reads (6 minutes of retries) while
+                 * reads kept working.  The exact carrier writes any value
+                 * below UINT64_MAX in one op. */
+                oneRestored = [self write64ExactAtAddress:relay + offset
+                                                    value:Read64(relayBefore,
+                                                                 offset)
+                                                    error:&oneError];
+            }
+            if (!oneRestored) {
+                BOOL composedExact = UsesComposedExactWrite(_profile);
+                oneRestored =
+                    (_bootstrapRestoreOnly || composedExact || profileReadOnly) ?
+                    [self bootstrapWrite64AtAddress:relay + offset
+                                              value:Read64(relayBefore, offset)
+                                              error:&oneError] :
+                    [self write64MaxAtAddress:relay + offset
+                                        value:Read64(relayBefore, offset)
+                                        error:&oneError];
+            }
             if (!oneRestored) {
                 restoreIssued = NO;
                 if (!firstRestoreError) firstRestoreError = oneError;

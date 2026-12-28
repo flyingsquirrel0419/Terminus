@@ -844,13 +844,25 @@ int jb_rootify_self(jb_log_block_t logger)
 
     int status = KRWStatusOK;
     BOOL bulkSessionOpen = NO;
-    /* The proc-list probe and walk ride the acknowledged bulk cache: one
-     * sealed read per qword would take hours. The session is opened only
-     * around the read-only phase and torn down before any write. */
-    if (krw_kread_bulk_session_begin() == KRWStatusOK) {
-        bulkSessionOpen = YES;
+    /* The acknowledged bulk cache freezes the flavor-3 statistics record,
+     * and eleven boots show the kernel's maintenance task responding by
+     * parking an invalid snapshot pointer (0xffffffff660000f0) into
+     * [control+0x18] that the next statistics caller -- ours or any other
+     * process's -- dereferences and panics.  No freeze value combination
+     * prevents it (absurd, plausible-tick, never-stale, stale all fired).
+     * The sealed read path survived 60 s of continuous use in earlier runs,
+     * so the read-only phase runs on sealed reads by default; the bulk
+     * session stays available behind TERMINUS_BULK_SESSION=1 for
+     * diagnosis. */
+    char *bulkEnv = getenv("TERMINUS_BULK_SESSION");
+    if (bulkEnv && bulkEnv[0] == '1') {
+        if (krw_kread_bulk_session_begin() == KRWStatusOK) {
+            bulkSessionOpen = YES;
+        } else {
+            JBLog(logger, @"JB BULK session unavailable, falling back to sealed reads");
+        }
     } else {
-        JBLog(logger, @"JB BULK session unavailable, falling back to sealed reads");
+        JBLog(logger, @"JB BULK session disabled; sealed reads (set TERMINUS_BULK_SESSION=1 to enable)");
     }
 
     /* Primary: the static allproc candidate table, validated by LIST_HEAD

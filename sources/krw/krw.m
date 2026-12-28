@@ -229,6 +229,13 @@ static const KRWSocketTarget kSocketTargets[] = {
     {"iphone12,8-24B156", 0xfffffff00acff058ULL,
      0xfffffff007c631b8ULL, 0xfffffff007c631c0ULL,
      0xfffffff00acc0038ULL},
+    // lara-f2's signed profile for this exact kernel UUID (29139CC0):
+    // ptov_enabled/count/table and the socket debug global.  The socket
+    // carrier bypasses the ANE entirely, which sidesteps the aned program
+    // pool exhaustion that killed runs 11-15.
+    {"iphone16,1-24B119", 0xfffffff007da38c0ULL,
+     0xfffffff007da38c8ULL, 0xfffffff007da38d0ULL,
+     0xfffffff00b3b0478ULL},
 };
 
 static const KRWSocketTarget *SocketTargetForProfile(

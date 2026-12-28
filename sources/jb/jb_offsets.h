@@ -70,8 +70,8 @@ typedef struct {
      * check). Runtime resolution probes the candidate tables below and
      * keeps the first head that validates; these single values are kept
      * for reference only. Runtime address = static + slide. */
-    uint64_t allproc_static;   /* 0xfffffff00b3a9888 */
-    uint64_t kernproc_static;  /* 0xfffffff007cfc988 */
+    uint64_t allproc_static;   /* 0xfffffff00b3b0640 (lara-f2 signed profile) */
+    uint64_t kernproc_static;  /* 0xfffffff007da34a0 (lara-f2 signed profile) */
 } JBiOS27Offsets;
 
 static const JBiOS27Offsets kJBiOS27Offsets = {
@@ -106,8 +106,8 @@ static const JBiOS27Offsets kJBiOS27Offsets = {
     .pmap_txm_space = 0x98,
     .txm_allow_invalid = 0x30,
 
-    .allproc_static = 0xfffffff00b3a9888ULL,
-    .kernproc_static = 0xfffffff007cfc988ULL,
+    .allproc_static = 0xfffffff00b3b0640ULL,
+    .kernproc_static = 0xfffffff007da34a0ULL,
 };
 
 /* allproc candidates in __DATA,__common/__bss (zero-fill), ranked by
@@ -116,15 +116,15 @@ static const JBiOS27Offsets kJBiOS27Offsets = {
  * in kern_proc.c; the runtime 24B119 run showed slot 0 holding a
  * foreign 0xa8-spaced queue head, so the validator rejects nodes whose
  * +0x18 field self-references and probes every candidate. */
-#define JB_ALLPROC_CANDIDATE_COUNT 7
+#define JB_ALLPROC_CANDIDATE_COUNT 2
 static const uint64_t kJBAllProcCandidates[JB_ALLPROC_CANDIDATE_COUNT] = {
-    0xfffffff00b39e318ULL, /* 648 refs, pair with 0xb39e320 (329) */
-    0xfffffff00b381180ULL, /* 540 refs, pair with 0xb381188 (276) */
-    0xfffffff00b39dd20ULL, /* 510 refs, pair with 0xb39dd28 (256) */
-    0xfffffff00b3eae50ULL, /* 318 refs, pair with 0xb3eae58 (327) */
-    0xfffffff00b3a9478ULL, /* 326 refs, pair with 0xb3a9480 (204) */
-    0xfffffff00b390c50ULL, /* 652 refs, +0x10 pair 0xb390c60 */
-    0xfffffff00b3acdc0ULL, /* 612 refs, single high-traffic slot */
+    /* lara-f2's Ed25519-signed profile for this exact kernel UUID puts
+     * allproc at 0xb3b0640; our earlier reference-count candidates
+     * (0xb39e318 etc.) were adjacent lists whose pid-0 entry produced a
+     * false static-proc0 match and, once retargeted, the allproc-corruption
+     * PAC panic. */
+    0xfffffff00b3b0640ULL, /* signed allproc */
+    0xfffffff00b39e318ULL, /* legacy reference-count candidate */
 };
 
 /* SMR pid_hash descriptor slots (static zero, boot fills with
@@ -145,15 +145,12 @@ static const uint64_t kJBPidHashCandidates[JB_PIDHASH_CANDIDATE_COUNT] = {
  * by adrp+ldr reference counts in the 24B119 kernelcache. Probed at
  * runtime before the allproc table: the pointed-to proc's le_prev IS
  * &allproc.lh_first, so one kernproc hit derives allproc directly. */
-#define JB_KERNPROC_CANDIDATE_COUNT 3
+#define JB_KERNPROC_CANDIDATE_COUNT 1
 static const uint64_t kJBKernProcCandidates[JB_KERNPROC_CANDIDATE_COUNT] = {
-    /* __DATA_CONST SECURITY_READ_ONLY_LATE slots only.  The end-of-__data
-     * zero cluster held torn DMA junk in every 24B119 boot (0x3333ff3333,
-     * 0xcc6600ff66000099, 0x0) and its canonicalized junk once passed the
-     * loose kernel-pointer check and panicked the ANE driver. */
-    0xfffffff007d9b200ULL, /* 1283 ldr refs */
-    0xfffffff007d9a5f0ULL, /* 969 ldr refs */
-    0xfffffff007d9b4a0ULL, /* 966 ldr refs, PAC'd ptr before */
+    /* lara-f2's signed kernproc.  The old slots were adjacent globals, not
+     * kernproc.  NOTE: the table stays disabled in JBResolveAllProc because
+     * its DATA_CONST window is read-only (the statistics-write fault). */
+    0xfffffff007da34a0ULL,
 };
 
 /* csflags bits (XNU bsd_sys/codesign.h). */

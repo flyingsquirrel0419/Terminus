@@ -26,8 +26,17 @@ static int JBFail(NSString *message)
 
 static BOOL JBIsKernelPointer(uint64_t value)
 {
-    return value != 0 &&
-        (value & 0xffff800000000000ULL) == 0xffff800000000000ULL;
+    /* Kernel VAs on this build live in two regions: the kernel image and
+     * static data (upper 32 bits exactly 0xfffffff0, 39-bit VA) and the
+     * zone map (0xffffffe8bab50000-0xffffffeebab50000, where zalloc'd
+     * process structures live).  The old loose 0xffff8000 mask accepted
+     * canonicalized junk like 0xffffffff66000099 (torn DMA bytes in the
+     * zero-cluster slots), whose dereference panicked the ANE driver
+     * (far 0xffffffff660000f8). */
+    if (value == 0) return NO;
+    const uint64_t upper = value >> 32;
+    return upper == 0xfffffff0ULL ||
+        (upper >= 0xffffffe8ULL && upper <= 0xffffffeeULL);
 }
 
 /* Kernel data pointers live in the kernel image or in kernel-managed heap

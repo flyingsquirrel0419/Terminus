@@ -532,10 +532,11 @@ static int JBResolveAllProcFromKernProc(uint64_t slide,
 static int JBResolveAllProc(uint64_t slide, uint64_t *allprocOut,
                             jb_log_block_t logger)
 {
-    if (JBResolveAllProcFromKernProc(slide, allprocOut, logger) ==
-        KRWStatusOK) {
-        return KRWStatusOK;
-    }
+    /* The kernproc __DATA_CONST table is disabled: the kernel's statistics
+     * aggregation writes into whatever the record's pointer field targets,
+     * and a read-only DATA_CONST window faults the kernel (the 131010 and
+     * 214646 physical-aperture panics).  The allproc table lives in
+     * writable __DATA and matches on its own via the static-proc0 shape. */
     for (unsigned i = 0; i < JB_ALLPROC_CANDIDATE_COUNT; i++) {
         uint64_t candidate = kJBAllProcCandidates[i] + slide;
         uint64_t head = 0;

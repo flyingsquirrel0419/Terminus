@@ -4154,8 +4154,8 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                  * 0xfffffff04cbb7200 (static 0xfd39b200, far above the
                  * image), and the kernel's statistics copy faulted writing
                  * to it. */
-                ((observedStatic & 0xffffffffULL) < 0xb600000ULL ||
-                 (observedPointer >> 32) >= 0xffffffe8ULL);
+                ((observedStatic & 0xffffffffULL) < 0xb600000ULL &&
+                 (observedPointer >> 32) == 0xfffffff0ULL);
             if (adoptable) {
                 [self emit:[NSString stringWithFormat:
                     @"KBULK ADOPT primary=%@ expected=%@",

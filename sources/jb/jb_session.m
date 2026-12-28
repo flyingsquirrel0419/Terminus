@@ -916,18 +916,34 @@ int jb_rootify_self(jb_log_block_t logger)
      * the table and the root-cred source on sealed reads, then open the
      * bulk session only for the self-proc walk, whose windows are heap proc
      * structs - writable, low-value targets. */
-    JBLog(logger, @"JB PIDHASH disabled; resolving allproc on sealed reads");
-    status = JBResolveAllProc(info.kernelSlide, &allproc, logger);
-    if (status == KRWStatusOK) {
-        status = JBFindRootCredSource(allproc, &kernProc, logger);
+    /* Primary: the SMR pid-hash walk with lara-f2's signed descriptor
+     * (0xb3f02e8) - O(1), three to five reads, no list-head windows.  The
+     * earlier "constants absent from the kernel binary" conclusion was
+     * wrong: the fmix32 constants live in XNU source, not machine code.
+     * Fallback: the static allproc candidate table on sealed reads. */
+    /* The bulk session's windows here = the pid-hash table and heap proc
+     * structs - writable, low-value targets; the list heads are never
+     * touched by this path. */
+    if (krw_kread_bulk_session_begin() == KRWStatusOK) {
+        bulkSessionOpen = YES;
+    } else {
+        JBLog(logger, @"JB BULK session unavailable, falling back to sealed reads");
     }
+    uint64_t pidHashRoot = 0;
+    status = JBFindSelfViaPidHash(info.kernelSlide, &selfProc,
+                                  &pidHashRoot, logger);
     if (status == KRWStatusOK) {
-        if (krw_kread_bulk_session_begin() == KRWStatusOK) {
-            bulkSessionOpen = YES;
-        } else {
-            JBLog(logger, @"JB BULK session unavailable, falling back to sealed reads");
+        kernProc = pidHashRoot;
+    } else {
+        JBLog(logger, @"JB PIDHASH unavailable, falling back to allproc");
+        status = JBResolveAllProc(info.kernelSlide, &allproc, logger);
+        if (status == KRWStatusOK) {
+            status = JBFindRootCredSource(allproc, &kernProc, logger);
         }
-        status = JBFindSelfProc(allproc, &selfProc, bulkSessionOpen, logger);
+        if (status == KRWStatusOK) {
+            status = JBFindSelfProc(allproc, &selfProc, bulkSessionOpen,
+                                    logger);
+        }
     }
     if (status == KRWStatusOK) {
         status = JBResolveObjects(selfProc, &procRO, &task, &map, &pmap,

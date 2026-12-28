@@ -132,12 +132,13 @@ static const uint64_t kJBAllProcCandidates[JB_ALLPROC_CANDIDATE_COUNT] = {
  * reference counts in the 24B119 kernelcache; 0xb3abef8 with 1041 refs
  * is the leading candidate. The hash walk self-validates through the
  * caller's own PID, so wrong slots simply miss. */
-#define JB_PIDHASH_CANDIDATE_COUNT 4
+#define JB_PIDHASH_CANDIDATE_COUNT 1
 static const uint64_t kJBPidHashCandidates[JB_PIDHASH_CANDIDATE_COUNT] = {
-    0xfffffff00b3abef8ULL, /* 1041 refs */
-    0xfffffff00b3ac4e0ULL, /* 1281 refs */
-    0xfffffff00b3acdc0ULL, /* 612 refs */
-    0xfffffff00b390e40ULL, /* 379 refs */
+    /* lara-f2's signed socket_pid_hash_descriptor for this kernel UUID.
+     * The fmix32 constants are universal XNU (they live in the source, not
+     * the machine code - our earlier "absent constants" conclusion killed
+     * this path wrongly).  With the real descriptor the walk is O(1). */
+    0xfffffff00b3f02e8ULL,
 };
 
 /* kernproc slot candidates in __DATA_CONST,__const (SECURITY_READ_ONLY_LATE

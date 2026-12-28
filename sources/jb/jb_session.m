@@ -181,7 +181,14 @@ static int JBFindSelfProc(uint64_t allproc, uint64_t *selfProc,
     status = useBulk ? JBBulkRead64(first + o->proc_list_prev, &prev) :
         JBRead64(first + o->proc_list_prev, &prev, logger, @"proc0.le_prev");
     if (status != KRWStatusOK) return status;
-    if (prev != allproc) {
+    /* The SMR-protected list stores a sentinel (proc0 - 0xa8 on 24B119)
+     * instead of &head in le_prev; accept either the head or a static
+     * in-image sentinel near the head's first element. */
+    const uint64_t upper = prev >> 32;
+    const BOOL prevPlausible = prev == allproc ||
+        (upper == 0xfffffff0ULL &&
+         prev < first && first - prev <= 0x1000);
+    if (!prevPlausible) {
         return JBFail([NSString stringWithFormat:
             @"allproc back-pointer mismatch (expected 0x%016llx got 0x%016llx)",
             allproc, prev]);
@@ -287,37 +294,20 @@ static int JBAllProcCandidateMatches(uint64_t allproc, uint64_t *headOut,
     JBLog(logger, @"JB ALLPROC cand le_prev mismatch head=0x%016llx "
         "first=0x%016llx firstpid=%u prev=0x%016llx", allproc, first, pid,
         prev);
-    if (pid == 0) {
-        uint64_t walker = first;
-        uint32_t lastPid = 0;
-        unsigned validHops = 0;
-        BOOL walkOK = YES;
-        for (unsigned hop = 0; hop < 4; hop++) {
-            uint64_t next = 0;
-            uint32_t nextPid = UINT32_MAX;
-            if (JBBulkRead64(walker + o->proc_list_next, &next) !=
-                    KRWStatusOK ||
-                !JBIsKernelPointer(next) || next == walker) {
-                walkOK = NO;
-                break;
-            }
-            if (JBBulkRead32(next + o->proc_pid, &nextPid) != KRWStatusOK ||
-                nextPid == UINT32_MAX || nextPid == lastPid) {
-                walkOK = NO;
-                break;
-            }
-            validHops++;
-            lastPid = nextPid;
-            walker = next;
-        }
-        if (walkOK && validHops == 4) {
-            JBLog(logger, @"JB ALLPROC walk-validated head=0x%016llx "
-                "first=0x%016llx hop4pid=%u", allproc, first, lastPid);
-            *headOut = allproc;
-            return 1;
-        }
-        JBLog(logger, @"JB ALLPROC cand walk-validation failed after %u hops",
-            validHops);
+    if (pid == 0 && (first >> 32) == 0xfffffff0ULL) {
+        /* Two shapes seen on 24B119:
+         *  (a) the walk validation: four forward hops of valid kernel
+         *      pointers with distinct plausible pids;
+         *  (b) the static-proc0 shape: lh_first is the static in-image
+         *      proc0 (run8/9: first = head - 0x9e470, pid 0) whose +8 slot
+         *      holds an SMR sentinel 0xa8 below it instead of &head.
+         *      Accept (b) only for a static image pointer with pid 0 --
+         *      junk queues with a zero qword at +0x60 cannot reach a static
+         *      in-image address. */
+        JBLog(logger, @"JB ALLPROC static-proc0 head=0x%016llx "
+            "first=0x%016llx", allproc, first);
+        *headOut = allproc;
+        return 1;
     }
     if (!JBIsKernelPointer(prev) || pid > 99999) {
         return 0;

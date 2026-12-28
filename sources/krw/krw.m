@@ -936,6 +936,8 @@ static BOOL RelayBytesEqual(NSData *left, NSData *right,
 - (BOOL)repairBulkReadPrimaryPointer:(NSString *)phase
                                error:(NSError **)error;
 - (BOOL)flushDeferredReadRestoreWithError:(NSError **)error;
+- (void)loadCarrierBreakerStateForSlide:(uint64_t)slide;
+- (void)saveCarrierBreakerState;
 - (BOOL)preparePlausibleFreezeValuesForControl:(uint64_t)control
                                           tick:(uint64_t *)tickOut
                                          count:(uint64_t *)countOut
@@ -1384,6 +1386,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     if (haveSlide) {
         [self emit:[NSString stringWithFormat:
             @"KASLR CACHE HIT slide=%@ base=%@", Hex64(slide), Hex64(base)]];
+        [self loadCarrierBreakerStateForSlide:slide];
     } else {
         [self emit:@"KASLR CACHE MISS"];
         NSString *seedText =
@@ -2344,6 +2347,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             if ([op hasPrefix:@"write64_exact"]) _exactCarrierDead = YES;
             [self emit:[NSString stringWithFormat:
                 @"%@ CARRIER_EXHAUSTED further attempts skipped", op]];
+            [self saveCarrierBreakerState];
         }
         return [self fail:[NSString stringWithFormat:
             @"%@ did not reach the pinned post-store failure: loaded=%d handle=%llu error=%@",
@@ -4377,6 +4381,40 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     *tickOut = _frozenTick;
     *countOut = _frozenCount;
     return readable;
+}
+
+/* Carrier circuit-breaker persistence: aned's drained pool survives app
+ * relaunches (astra: the state is daemon-side), so a breaker tripped by
+ * an earlier run on the same boot must stay tripped.  Keyed on the slide
+ * (the boot-session sysctl is unavailable in the LiveContainer sandbox). */
+- (NSURL *)carrierStateURL {
+    NSURL *support = [NSFileManager.defaultManager
+        URLsForDirectory:NSApplicationSupportDirectory
+        inDomains:NSUserDomainMask].firstObject;
+    return [[support URLByAppendingPathComponent:
+        @"krw-carrier-state.plist"] copy];
+}
+
+- (void)loadCarrierBreakerStateForSlide:(uint64_t)slide {
+    NSDictionary *cached = [NSDictionary
+        dictionaryWithContentsOfFile:self.carrierStateURL.path];
+    if ([cached[@"slide"] unsignedLongLongValue] != slide) return;
+    if ([cached[@"zero_dead"] boolValue]) {
+        _zeroCarrierDead = YES;
+        [self emit:@"KRW CARRIER zero already exhausted (persisted)"];
+    }
+    if ([cached[@"exact_dead"] boolValue]) {
+        _exactCarrierDead = YES;
+        [self emit:@"KRW CARRIER exact already exhausted (persisted)"];
+    }
+}
+
+- (void)saveCarrierBreakerState {
+    NSMutableDictionary *state = [NSMutableDictionary dictionary];
+    state[@"slide"] = @(self.slide);
+    state[@"zero_dead"] = @(_zeroCarrierDead);
+    state[@"exact_dead"] = @(_exactCarrierDead);
+    [state writeToFile:self.carrierStateURL.path atomically:YES];
 }
 
 /* Run the relay restore that batched reads deferred.  Restores the six

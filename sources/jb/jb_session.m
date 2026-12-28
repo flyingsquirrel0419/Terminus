@@ -911,15 +911,17 @@ int jb_rootify_self(jb_log_block_t logger)
      * so the read-only phase runs on sealed reads by default; the bulk
      * session stays available behind TERMINUS_BULK_SESSION=1 for
      * diagnosis. */
-    char *bulkEnv = getenv("TERMINUS_BULK_SESSION");
-    if (bulkEnv && bulkEnv[0] == '1') {
-        if (krw_kread_bulk_session_begin() == KRWStatusOK) {
-            bulkSessionOpen = YES;
-        } else {
-            JBLog(logger, @"JB BULK session unavailable, falling back to sealed reads");
-        }
+    /* The bulk session's 14 boots of garbage-parking panics were traced to
+     * the zero-cluster DMA junk canonicalizing into fake kernel pointers -
+     * fixed by the strict VA check and the zero-cluster slot removal, not
+     * by the session itself.  The sealed path now needs a 77 s ANE carrier
+     * stall per read under strain, so the read-only phase runs on the bulk
+     * session again (milliseconds per read).  The repair and idle-restore
+     * guards from the sealed era remain active. */
+    if (krw_kread_bulk_session_begin() == KRWStatusOK) {
+        bulkSessionOpen = YES;
     } else {
-        JBLog(logger, @"JB BULK session disabled; sealed reads (set TERMINUS_BULK_SESSION=1 to enable)");
+        JBLog(logger, @"JB BULK session unavailable, falling back to sealed reads");
     }
 
     /* Primary: the static allproc candidate table, validated by LIST_HEAD

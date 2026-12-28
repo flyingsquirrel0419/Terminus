@@ -1028,8 +1028,8 @@ static BOOL KRWDirectLoadClonedModel(
             @"CLONE_RETRY seq=%lu completed_attempt=%lu next_attempt=%lu delay_ms=%u tag=%@",
             (unsigned long)sequence, (unsigned long)attempt,
             (unsigned long)(attempt + 1),
-            (unsigned int)(KRWLoadRetryDelayUS / 1000), tag]);
-        usleep(KRWLoadRetryDelayUS);
+            (unsigned int)(KRWLoadRetryDelayForAttempt(attempt) / 1000), tag]);
+        usleep(KRWLoadRetryDelayForAttempt(attempt));
     }
     uint64_t loadEnded = mach_continuous_time();
     static mach_timebase_info_data_t timebase;
@@ -1202,8 +1202,8 @@ static BOOL KRWDirectLoadClonedModel(
                     @"RETRY seq=%lu completed_attempt=%lu next_attempt=%lu delay_ms=%u reason=no-ane-resources",
                     (unsigned long)_sequence, (unsigned long)attempt,
                     (unsigned long)(attempt + 1),
-                    (unsigned int)(KRWLoadRetryDelayUS / 1000)]);
-                usleep(KRWLoadRetryDelayUS);
+                    (unsigned int)(KRWLoadRetryDelayForAttempt(attempt) / 1000)]);
+                usleep(KRWLoadRetryDelayForAttempt(attempt));
             }
             uint64_t loadEnded = mach_continuous_time();
             static mach_timebase_info_data_t timebase;

@@ -14,6 +14,7 @@
 #import <mach/mach.h>
 #import <mach/mach_host.h>
 #import <mach/mach_time.h>
+#import <os/proc.h>
 #import <sys/socket.h>
 #import <sys/mman.h>
 #import <sys/sysctl.h>

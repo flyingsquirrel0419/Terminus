@@ -4554,6 +4554,22 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         cursor += amount;
         remaining -= amount;
     }
+    /* A kernel maintenance task periodically parks an invalid snapshot
+     * pointer (0xffffffff660000f0, ten boots) into [control+0x18]; the
+     * panics all fire while the session sits idle between operations, with
+     * an external statistics caller dereferencing the parked garbage.  The
+     * kernel's OWN original pointer is the only value that is safe to leave
+     * in the field: external callers then copy its valid snapshot, exactly
+     * as they would without us.  Restore it after every read and mark the
+     * next read as needing a fresh retarget. */
+    if (_bulkReadOriginalData != 0 &&
+        _bulkReadCurrentData != _bulkReadOriginalData) {
+        if (![self setBulkReadDataPointer:_bulkReadOriginalData
+                               forceExact:NO
+                                    phase:@"idle-restore" error:error]) {
+            return NO;
+        }
+    }
     return YES;
 }
 
@@ -4710,6 +4726,15 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             @"KBULK WRITE address=%@ from=%@ to=%@ route=%@ verified=1 elapsed_ms=%llu",
             Hex64(address), Hex64(baseline), Hex64(value), route,
             ElapsedMilliseconds(writeStart)]];
+        if (_bulkReadOriginalData != 0 &&
+            _bulkReadCurrentData != _bulkReadOriginalData) {
+            if (![self setBulkReadDataPointer:_bulkReadOriginalData
+                                   forceExact:NO
+                                        phase:@"write-idle-restore"
+                                        error:error]) {
+                return NO;
+            }
+        }
         return YES;
     }
 

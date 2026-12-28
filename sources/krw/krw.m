@@ -4808,6 +4808,24 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         if (![self repairBulkReadPrimaryPointer:@"read" error:error]) {
             return NO;
         }
+        /* Keep the frozen tick fresh: a tick that drifts stale mid-session
+         * makes the kernel's refresh path reset the record (the 082401
+         * panic - the refresh republished an MTE-tagged snapshot pointer
+         * into [control+0x18] and the next statistics caller dereferenced
+         * it).  Advance the tick by 2 s before every copyout; the value
+         * stays plausible and always ahead of the staleness threshold. */
+        if (_frozenTick != 0 && _frozenControl == control &&
+            _frozenTick < UINT64_MAX - 0x8000000) {
+            _frozenTick += 0x3000000;
+            NSError *tickError = nil;
+            if (![self write64MaxAtAddress:control value:_frozenTick
+                                     error:&tickError]) {
+                return [self fail:[NSString stringWithFormat:
+                    @"bulk tick refresh failed: %@",
+                    tickError.localizedDescription ?: @"unknown"]
+                                 code:85 error:error];
+            }
+        }
 
         uint32_t words[KRW_HOST_VM_INFO64_COUNT] = {0};
         mach_msg_type_number_t hostCount = 0;

@@ -10,7 +10,7 @@
 #import <unistd.h>
 
 static NSString *const KRWTransportErrorDomain = @"com.0xjohnny.krw.transport";
-static const NSUInteger KRWLoadRetryLimit = 5;
+static const NSUInteger KRWLoadRetryLimit = 8;
 static const NSUInteger KRWPendingUnloadHighWater = 4;
 static const useconds_t KRWLoadRetryDelayUS = 400 * 1000;
 
@@ -20,7 +20,7 @@ static const useconds_t KRWLoadRetryDelayUS = 400 * 1000;
  * capping at 6.4 s. */
 static useconds_t KRWLoadRetryDelayForAttempt(NSUInteger attempt) {
     useconds_t delay = KRWLoadRetryDelayUS;
-    for (NSUInteger i = 1; i < attempt && delay < (6400u * 1000u); ++i)
+    for (NSUInteger i = 1; i < attempt && delay < (12800u * 1000u); ++i)
         delay *= 2;
     return delay;
 }

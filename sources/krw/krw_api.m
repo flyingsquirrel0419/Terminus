@@ -316,11 +316,10 @@ int krw_kreadbuf(uint64_t address, void *output, size_t size) {
     @try {
         int status = ValidateBuffer(address, output, size, @"kreadbuf");
         if (status != KRWStatusOK || size == 0) return status;
-        if ([gContext supportsStableSocketCarrier]) {
-            if (![gContext isStableSocketCarrierActive]) {
-                return SetError(KRWStatusNotReady,
-                    @"stable socket carrier is not ready for kreadbuf");
-            }
+        if ([gContext isStableSocketCarrierActive]) {
+            /* The socket carrier only routes when it actually opened; a
+             * gated-out (--socket-carrier absent) run falls through to the
+             * ANE path instead of hard-failing here. */
             NSError *socketError = nil;
             if (![gContext socketCarrierReadAtAddress:address output:output
                                                  size:size error:&socketError]) {
@@ -372,7 +371,7 @@ int krw_kread_bulk_session_begin(void) {
             return SetError(KRWStatusNotReady,
                 @"bulk session requested before KRW initialization");
         }
-        if ([gContext supportsStableSocketCarrier]) {
+        if ([gContext isStableSocketCarrierActive]) {
             return SetError(KRWStatusInvalidArgument,
                 @"bulk ANE session is unavailable after socket carrier setup");
         }
@@ -577,11 +576,7 @@ int krw_kwritebuf(uint64_t address, const void *input, size_t size) {
     @try {
         int status = ValidateBuffer(address, input, size, @"kwritebuf");
         if (status != KRWStatusOK || size == 0) return status;
-        if ([gContext supportsStableSocketCarrier]) {
-            if (![gContext isStableSocketCarrierActive]) {
-                return SetError(KRWStatusNotReady,
-                    @"stable socket carrier is not ready for kwritebuf");
-            }
+        if ([gContext isStableSocketCarrierActive]) {
             NSError *socketError = nil;
             if (![gContext socketCarrierWriteAtAddress:address input:input
                                                   size:size error:&socketError]) {

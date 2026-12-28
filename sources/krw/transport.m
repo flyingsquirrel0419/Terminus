@@ -13,6 +13,17 @@ static NSString *const KRWTransportErrorDomain = @"com.0xjohnny.krw.transport";
 static const NSUInteger KRWLoadRetryLimit = 5;
 static const NSUInteger KRWPendingUnloadHighWater = 4;
 static const useconds_t KRWLoadRetryDelayUS = 400 * 1000;
+
+/* Exponential backoff for the transient "no ANE resources" refusal: aned's
+ * program slots drain over the course of a long read session, and 5 x 400 ms
+ * did not outlast the drain (run11).  Attempt n waits 400 ms << (n - 1),
+ * capping at 6.4 s. */
+static useconds_t KRWLoadRetryDelayForAttempt(NSUInteger attempt) {
+    useconds_t delay = KRWLoadRetryDelayUS;
+    for (NSUInteger i = 1; i < attempt && delay < (6400u * 1000u); ++i)
+        delay *= 2;
+    return delay;
+}
 static const int64_t KRWUnloadDelayNS = 1500 * NSEC_PER_MSEC;
 static const NSTimeInterval KRWLoadAdmissionTimeout = 30.0;
 static const NSTimeInterval KRWCloneLoadTimeout = 60.0;

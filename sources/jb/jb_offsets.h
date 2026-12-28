@@ -147,13 +147,16 @@ static const uint64_t kJBPidHashCandidates[JB_PIDHASH_CANDIDATE_COUNT] = {
  * &allproc.lh_first, so one kernproc hit derives allproc directly. */
 #define JB_KERNPROC_CANDIDATE_COUNT 7
 static const uint64_t kJBKernProcCandidates[JB_KERNPROC_CANDIDATE_COUNT] = {
+    /* __DATA_CONST SECURITY_READ_ONLY_LATE slots first: the strongest
+     * reference counts, and the 24B119 runs showed the end-of-__data zero
+     * cluster holding pool junk (0x3333ff3333) rather than kernproc. */
+    0xfffffff007d9b200ULL, /* 1283 ldr refs */
+    0xfffffff007d9a5f0ULL, /* 969 ldr refs */
+    0xfffffff007d9b4a0ULL, /* 966 ldr refs, PAC'd ptr before */
     0xfffffff00b33c000ULL, /* end-of-__data zero cluster head, 60 refs */
     0xfffffff00b33c058ULL, /* zero cluster, 21 refs (zombproc-like) */
     0xfffffff00b33c140ULL, /* zero cluster, 8 refs */
     0xfffffff00b33c200ULL, /* zero cluster, 13 refs */
-    0xfffffff007d9b200ULL, /* 1283 ldr refs */
-    0xfffffff007d9a5f0ULL, /* 969 ldr refs */
-    0xfffffff007d9b4a0ULL, /* 966 ldr refs, PAC'd ptr before */
 };
 
 /* csflags bits (XNU bsd_sys/codesign.h). */

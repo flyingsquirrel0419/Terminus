@@ -2443,7 +2443,9 @@ static void KSLideLogToContext(void *opaque, const char *message) {
      * further attempt - each retry is a fresh load that deepens aned's
      * drain and costs seconds. */
     if (_zeroCarrierDead) {
-        return [self fail:@"zero64 skipped (zero carrier exhausted)"
+        return [self fail:@"zero64 skipped: the ANE zero carrier is exhausted "
+            "for this boot (its resource pool drains after ~450 loads and "
+            "only a reboot restores it). Reboot the device, then run again."
                          code:23 error:error];
     }
     if (![self validateAlignedWriteAddress:address error:error]) return NO;
@@ -2999,7 +3001,8 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                          value:(uint64_t)value
                          error:(NSError **)error {
     if (_exactCarrierDead) {
-        return [self fail:@"write64_exact skipped (exact carrier exhausted)"
+        return [self fail:@"write64_exact skipped: the ANE exact carrier is "
+            "exhausted for this boot. Reboot the device, then run again."
                          code:29 error:error];
     }
     uint64_t exactStart = mach_absolute_time();

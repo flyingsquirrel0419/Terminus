@@ -4238,8 +4238,17 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         *countOut = 0x100;
         return NO;
     }
+    /* The tick must NEVER go stale for the whole session: the kernel's
+     * refresh path resets the call count to 1, which flips every statistics
+     * caller to the live-aggregation path, and that path WRITES the freshly
+     * aggregated record into [control+0x18] -- whatever we retargeted it to.
+     * A write into a read-only page panics (esr 0x9600004f, far = our
+     * retarget window, at the bcopy's str instruction).  Keep the
+     * never-stale tick, and only make the count plausible: an absurd count
+     * (0x100 against a limit of 3) is what the sentinel-bearing boots
+     * shared, not the tick. */
     if (_frozenTick != 0 && _frozenControl == control) {
-        _frozenTick += 0x8000;
+        // UINT64_MAX never goes stale; adding to it would wrap stale.  Keep.
         *tickOut = _frozenTick;
         *countOut = _frozenCount;
         return YES;
@@ -4256,11 +4265,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                             size:sizeof(liveLimit) error:&measureError];
     if (!readable && error) *error = measureError;
     _freezeInProgress = NO;
-    if (readable && liveTick != 0 && liveTick < UINT64_MAX - 0x10000) {
-        _frozenTick = liveTick + 0x8000;
-    } else {
-        _frozenTick = UINT64_MAX;
-    }
+    _frozenTick = UINT64_MAX;
     if (readable && liveLimit != 0 && liveLimit < 0x10000) {
         _frozenCount = liveLimit + 1;
     } else {

@@ -2463,6 +2463,15 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         if (loadResult) *loadResult = nil;
         return YES;
     }
+    if (_socketCarrierActive && ![self isStableSocketCarrierActive]) {
+        /* The socket carrier opened and stopped the ANE, but the carrier
+         * itself is no longer usable (faulted or queue restored).  The
+         * stopped ANE cannot serve this op - fail cleanly instead of
+         * touching a quiesced transport (run18's mid-write crash). */
+        return [self fail:@"zero64 unavailable: the socket carrier stopped "
+            "the ANE and is itself unusable; reboot and run again."
+                         code:23 error:error];
+    }
     /* Circuit breaker: once the zero carrier's resource pool is exhausted
      * (runs 11-14: error 54 for 6+ minutes, never recovering), skip every
      * further attempt - each retry is a fresh load that deepens aned's
@@ -2591,6 +2600,11 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                              code:27 error:error];
         }
         return YES;
+    }
+    if (_socketCarrierActive && ![self isStableSocketCarrierActive]) {
+        return [self fail:@"write64_max unavailable: the socket carrier "
+            "stopped the ANE and is itself unusable; reboot and run again."
+                         code:27 error:error];
     }
     if (![self validateMaxWriteAddress:address error:error]) return NO;
     if (_profile->writeLowPlane == 0 || _profile->writeHighPlane == 0) {
@@ -3058,6 +3072,11 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             Hex64(address), Hex64(value), ElapsedMilliseconds(exactStart)]];
         _readContextReady = NO;
         return YES;
+    }
+    if (_socketCarrierActive && ![self isStableSocketCarrierActive]) {
+        return [self fail:@"write64_exact unavailable: the socket carrier "
+            "stopped the ANE and is itself unusable; reboot and run again."
+                         code:29 error:error];
     }
     if (!(self.capabilities & KRWCapabilityArbitraryMappedWrite)) {
         return [self fail:

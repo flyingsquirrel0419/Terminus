@@ -802,6 +802,8 @@ static BOOL RelayBytesEqual(NSData *left, NSData *right,
     uint64_t _readContextEnvelope;
     BOOL _deferReadRestore;
     BOOL _readRestorePending;
+    BOOL _zeroCarrierDead;
+    BOOL _exactCarrierDead;
     NSData *_deferredRelayBefore;
     BOOL _bootstrapRestoreOnly;
     BOOL _allowCompletedExactLoad;
@@ -2331,6 +2333,18 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         (result.loadError.code == 53 || result.loadError.code == 59) &&
         underlying.unsignedIntValue == 1 && stage.unsignedIntValue == 4;
     if (!expected) {
+        /* Error 54 (no ANE resources) that survives every retry = the
+         * carrier's pool is drained for the boot.  Trip the circuit
+         * breaker so later ops skip this carrier without new loads. */
+        if (result.loadError &&
+            [result.loadError.domain isEqualToString:
+                @"com.apple.appleneuralengine"] &&
+            result.loadError.code == 54) {
+            if ([op hasPrefix:@"zero"]) _zeroCarrierDead = YES;
+            if ([op hasPrefix:@"write64_exact"]) _exactCarrierDead = YES;
+            [self emit:[NSString stringWithFormat:
+                @"%@ CARRIER_EXHAUSTED further attempts skipped", op]];
+        }
         return [self fail:[NSString stringWithFormat:
             @"%@ did not reach the pinned post-store failure: loaded=%d handle=%llu error=%@",
             op, result.loaded, result.programHandle,
@@ -2420,6 +2434,14 @@ static void KSLideLogToContext(void *opaque, const char *message) {
              loadResult:(KRWModelLoadResult * _Nullable * _Nullable)loadResult
                   error:(NSError **)error {
     if (loadResult) *loadResult = nil;
+    /* Circuit breaker: once the zero carrier's resource pool is exhausted
+     * (runs 11-14: error 54 for 6+ minutes, never recovering), skip every
+     * further attempt - each retry is a fresh load that deepens aned's
+     * drain and costs seconds. */
+    if (_zeroCarrierDead) {
+        return [self fail:@"zero64 skipped (zero carrier exhausted)"
+                         code:23 error:error];
+    }
     if (![self validateAlignedWriteAddress:address error:error]) return NO;
     if (_profile->zeroMapCount == 2 &&
         ![self prepareZeroRedirectScratchWithError:error]) return NO;
@@ -2972,6 +2994,10 @@ static void KSLideLogToContext(void *opaque, const char *message) {
 - (BOOL)write64ExactAtAddress:(uint64_t)address
                          value:(uint64_t)value
                          error:(NSError **)error {
+    if (_exactCarrierDead) {
+        return [self fail:@"write64_exact skipped (exact carrier exhausted)"
+                         code:29 error:error];
+    }
     uint64_t exactStart = mach_absolute_time();
     if (!(self.capabilities & KRWCapabilityArbitraryMappedWrite)) {
         return [self fail:

@@ -922,6 +922,8 @@ static BOOL RelayBytesEqual(NSData *left, NSData *right,
 - (BOOL)write64ExactAtAddress:(uint64_t)address
                          value:(uint64_t)value
                          error:(NSError **)error;
+- (BOOL)repairBulkReadPrimaryPointer:(NSString *)phase
+                               error:(NSError **)error;
 - (BOOL)runProofWithError:(NSError **)error;
 - (BOOL)runSocketMbufProbeKeepingCarrier:(BOOL)keepCarrier
                                   error:(NSError **)error;
@@ -4135,6 +4137,21 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                 cleanupError.localizedDescription] : @""]
                          code:84 error:error];
     }
+    // The freeze's mapped stores race the kernel's own writes to the record;
+    // if they tore the snapshot pointer, any flavor-3 caller panics on it.
+    // Verify via the ack cache (a safe read of the field) and repair.
+    if (![self repairBulkReadPrimaryPointer:@"begin-freeze"
+                                      error:&freezeError]) {
+        NSError *cleanupError = nil;
+        BOOL cleaned = [self endBulkReadSessionWithError:&cleanupError];
+        return [self fail:[NSString stringWithFormat:
+            @"bulk primary pointer verify failed: %@; cleanup=%@%@",
+            freezeError.localizedDescription ?: @"unknown",
+            cleaned ? @"PASS" : @"FAIL",
+            cleanupError ? [NSString stringWithFormat:@" (%@)",
+                cleanupError.localizedDescription] : @""]
+                         code:84 error:error];
+    }
     NSData *frozen = HostStatisticsCacheCopy(
         _profile->bulkReadFlavor, _profile->bulkReadCount, 1,
         &hostReturn, &hostCount);
@@ -4155,6 +4172,52 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         _profile->bulkReadCount, (unsigned long)windowSize]];
     [_transport beginBufferedJournal];
     _bulkReadBufferedLogging = YES;
+    return YES;
+}
+
+- (BOOL)repairBulkReadPrimaryPointer:(NSString *)phase
+                               error:(NSError **)error {
+    /* The panic disassembly (far 0xffffffff660000f0, seven boots) shows the
+     * kernel's host_statistics64 cached-copy path loading its snapshot
+     * pointer from [control+0x18] and bcopying from it.  If that field ever
+     * holds garbage -- from a torn write of ours or a kernel-side sentinel
+     * written when the frozen record looks inconsistent -- ANY host
+     * statistics64(flavor 3) caller on the device dereferences it and the
+     * kernel panics.  The ack cache reads this field as DATA (its own data
+     * pointer targets control+0x18), so it observes the field safely even
+     * while it holds garbage.  Check it before every primary copyout and
+     * repair a corrupted pointer by re-issuing the retarget. */
+    if (!_bulkReadSessionActive || !_bulkReadAckReady) return YES;
+    uint64_t observed = 0;
+    if (![self copyBulkReadAcknowledgedPointer:&observed error:error]) {
+        return NO;
+    }
+    if (observed == _bulkReadCurrentData) return YES;
+    {
+        [self emit:[NSString stringWithFormat:
+            @"KBULK POINTER CORRUPT phase=%@ observed=%@ expected=%@ "
+            "repairing", phase, Hex64(observed),
+            Hex64(_bulkReadCurrentData)]];
+        _bulkReadPointerUncertain = YES;
+        if (![self setBulkReadDataPointer:_bulkReadCurrentData
+                               forceExact:YES
+                                    phase:[phase stringByAppendingString:
+                                               @"-repair"]
+                                    error:error]) {
+            return NO;
+        }
+        uint64_t recheck = 0;
+        if (![self copyBulkReadAcknowledgedPointer:&recheck error:error]) {
+            return NO;
+        }
+        if (recheck != _bulkReadCurrentData) {
+            return [self fail:[NSString stringWithFormat:
+                @"bulk pointer repair failed phase=%@ observed=%@ "
+                "expected=%@", phase, Hex64(recheck),
+                Hex64(_bulkReadCurrentData)]
+                             code:87 error:error];
+        }
+    }
     return YES;
 }
 
@@ -4353,6 +4416,12 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                                     phase:@"read" error:error]) {
             return NO;
         }
+        // The kernel dereferences [control+0x18] on every host_statistics64
+        // copyout, ours or another process's.  Catch corruption here rather
+        // than letting a caller dereference it.
+        if (![self repairBulkReadPrimaryPointer:@"read" error:error]) {
+            return NO;
+        }
 
         uint32_t words[KRW_HOST_VM_INFO64_COUNT] = {0};
         mach_msg_type_number_t hostCount = 0;
@@ -4387,6 +4456,9 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     if (!_bulkReadSessionActive || !_bulkReadAckReady) {
         return [self fail:@"observed write requires an acknowledged bulk session"
                          code:87 error:error];
+    }
+    if (![self repairBulkReadPrimaryPointer:phase error:error]) {
+        return NO;
     }
     const size_t windowSize =
         (size_t)_profile->bulkReadCount * sizeof(uint32_t);

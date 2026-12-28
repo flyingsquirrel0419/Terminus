@@ -4142,12 +4142,20 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             // and teardown restores this observed value, so nothing depends
             // on the profile value matching the live kernel state.
             uint64_t observedEnd = 0;
+            uint64_t observedStatic = observedPointer - self.slide;
             BOOL adoptable =
                 IsCanonicalKernelAddress(observedPointer) &&
                 !__builtin_add_overflow(observedPointer,
                                         (uint64_t)windowSize - 1,
                                         &observedEnd) &&
-                IsCanonicalKernelAddress(observedEnd);
+                IsCanonicalKernelAddress(observedEnd) &&
+                /* The static form must land inside the kernel image or the
+                 * zone map: the 213258 boot adopted a canonical-looking
+                 * 0xfffffff04cbb7200 (static 0xfd39b200, far above the
+                 * image), and the kernel's statistics copy faulted writing
+                 * to it. */
+                ((observedStatic & 0xffffffffULL) < 0xb600000ULL ||
+                 (observedPointer >> 32) >= 0xffffffe8ULL);
             if (adoptable) {
                 [self emit:[NSString stringWithFormat:
                     @"KBULK ADOPT primary=%@ expected=%@",

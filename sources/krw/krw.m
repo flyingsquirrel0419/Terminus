@@ -2446,6 +2446,23 @@ static void KSLideLogToContext(void *opaque, const char *message) {
              loadResult:(KRWModelLoadResult * _Nullable * _Nullable)loadResult
                   error:(NSError **)error {
     if (loadResult) *loadResult = nil;
+    /* Socket carrier active: the ANE transport is quiesced; write through
+     * the physical-aperture alias instead.  A socket write is a direct
+     * store - no zero/max composition needed. */
+    if ([self isStableSocketCarrierActive]) {
+        const uint64_t zero = 0;
+        NSError *socketError = nil;
+        if (![self socketCarrierWriteAtAddress:address input:&zero
+                                        size:sizeof(zero)
+                                        error:&socketError]) {
+            return [self fail:[NSString stringWithFormat:
+                @"zero64 socket write failed: %@",
+                socketError.localizedDescription ?: @"unknown"]
+                             code:23 error:error];
+        }
+        if (loadResult) *loadResult = nil;
+        return YES;
+    }
     /* Circuit breaker: once the zero carrier's resource pool is exhausted
      * (runs 11-14: error 54 for 6+ minutes, never recovering), skip every
      * further attempt - each retry is a fresh load that deepens aned's
@@ -2563,6 +2580,18 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                   loadResult:(KRWModelLoadResult * _Nullable * _Nullable)loadResult
                        error:(NSError **)error {
     if (loadResult) *loadResult = nil;
+    if ([self isStableSocketCarrierActive]) {
+        NSError *socketError = nil;
+        if (![self socketCarrierWriteAtAddress:address input:&value
+                                        size:sizeof(value)
+                                        error:&socketError]) {
+            return [self fail:[NSString stringWithFormat:
+                @"write64_max socket write failed: %@",
+                socketError.localizedDescription ?: @"unknown"]
+                             code:27 error:error];
+        }
+        return YES;
+    }
     if (![self validateMaxWriteAddress:address error:error]) return NO;
     if (_profile->writeLowPlane == 0 || _profile->writeHighPlane == 0) {
         return [self fail:@"write carrier is not pinned for this build"
@@ -3014,6 +3043,22 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                          code:29 error:error];
     }
     uint64_t exactStart = mach_absolute_time();
+    if ([self isStableSocketCarrierActive]) {
+        NSError *socketError = nil;
+        if (![self socketCarrierWriteAtAddress:address input:&value
+                                        size:sizeof(value)
+                                        error:&socketError]) {
+            return [self fail:[NSString stringWithFormat:
+                @"write64_exact socket write failed: %@",
+                socketError.localizedDescription ?: @"unknown"]
+                             code:29 error:error];
+        }
+        [self emit:[NSString stringWithFormat:
+            @"write64_exact PASS target=%@ value=%@ route=socket total_ms=%llu",
+            Hex64(address), Hex64(value), ElapsedMilliseconds(exactStart)]];
+        _readContextReady = NO;
+        return YES;
+    }
     if (!(self.capabilities & KRWCapabilityArbitraryMappedWrite)) {
         return [self fail:
             @"write64_exact is unavailable for a read-only profile"

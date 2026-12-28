@@ -4238,17 +4238,22 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         *countOut = 0x100;
         return NO;
     }
-    /* The tick must NEVER go stale for the whole session: the kernel's
-     * refresh path resets the call count to 1, which flips every statistics
-     * caller to the live-aggregation path, and that path WRITES the freshly
-     * aggregated record into [control+0x18] -- whatever we retargeted it to.
-     * A write into a read-only page panics (esr 0x9600004f, far = our
-     * retarget window, at the bcopy's str instruction).  Keep the
-     * never-stale tick, and only make the count plausible: an absurd count
-     * (0x100 against a limit of 3) is what the sentinel-bearing boots
-     * shared, not the tick. */
+    /* The tick must stay fresh for the whole session: a stale tick makes
+     * the kernel's refresh path reset the call count to 1, which flips
+     * every statistics caller to the live-aggregation path, and that path
+     * WRITES the freshly aggregated record into [control+0x18] -- whatever
+     * we retargeted it to.  A write into a read-only page panics (esr
+     * 0x9600004f).  But a never-stale UINT64_MAX tick is ALSO wrong: the
+     * ten boots with far 0xffffffff660000f0 parked maintenance garbage in
+     * [control+0x18] while the tick sat impossibly far in the future, and
+     * an external caller dereferenced it.  Freeze the tick ~45 s ahead of
+     * the live value instead: fresh for the session, plausible to the
+     * maintenance path, and pushed further ahead at every re-freeze. */
     if (_frozenTick != 0 && _frozenControl == control) {
-        // UINT64_MAX never goes stale; adding to it would wrap stale.  Keep.
+        // Push the freeze 45 seconds further ahead of the last freeze: the
+        // ops between freezes run ~1-2 s apart, so the tick stays fresh for
+        // the whole session while never sitting absurdly far in the future.
+        _frozenTick += 0x40000000;
         *tickOut = _frozenTick;
         *countOut = _frozenCount;
         return YES;
@@ -4265,7 +4270,17 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                             size:sizeof(liveLimit) error:&measureError];
     if (!readable && error) *error = measureError;
     _freezeInProgress = NO;
-    _frozenTick = UINT64_MAX;
+    if (readable && liveTick != 0 && liveTick < UINT64_MAX - 0x80000000) {
+        // 45 s ahead of the measured tick: past the freshness threshold for
+        // the whole session, but a plausible value a busy system could
+        // produce.  A never-stale UINT64_MAX tick parked the maintenance
+        // garbage into [control+0x18] (ten boots, far 0xffffffff660000f0),
+        // and a +0x8000 tick went stale in 1.4 ms and flipped callers to
+        // the live path (the 131010 read-only write panic).
+        _frozenTick = liveTick + 0x40000000;
+    } else {
+        _frozenTick = UINT64_MAX;
+    }
     if (readable && liveLimit != 0 && liveLimit < 0x10000) {
         _frozenCount = liveLimit + 1;
     } else {

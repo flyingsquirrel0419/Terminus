@@ -4246,14 +4246,15 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     }
     _freezeInProgress = YES;
     uint64_t liveTick = 0, liveCount = 0, liveLimit = 0;
-    NSError *error = nil;
+    NSError *measureError = nil;
     BOOL readable =
         [self cleanReadAtAddress:control output:&liveTick
-                            size:sizeof(liveTick) error:&error] &&
+                            size:sizeof(liveTick) error:&measureError] &&
         [self cleanReadAtAddress:control + 8 output:&liveCount
-                            size:sizeof(liveCount) error:&error] &&
+                            size:sizeof(liveCount) error:&measureError] &&
         [self cleanReadAtAddress:control + 0x10 output:&liveLimit
-                            size:sizeof(liveLimit) error:&error];
+                            size:sizeof(liveLimit) error:&measureError];
+    if (!readable && error) *error = measureError;
     _freezeInProgress = NO;
     if (readable && liveTick != 0 && liveTick < UINT64_MAX - 0x10000) {
         _frozenTick = liveTick + 0x8000;

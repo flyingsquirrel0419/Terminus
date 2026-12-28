@@ -336,7 +336,10 @@ static NSString *SystemValue(const char *name)
             @"Patching this process only: allproc walk, root credentials, "
             @"code-sign enforcement bits. Reads validate every address "
             @"before any write."];
-        int jbStatus = jb_rootify_self(logger);
+        int jbStatus;
+        @autoreleasepool {
+            jbStatus = jb_rootify_self(logger);
+        }
         if (jbStatus != 0) {
             [self appendStage:@"FAIL"];
             [self append:jb_last_error() ?: @"Root patch failed."];

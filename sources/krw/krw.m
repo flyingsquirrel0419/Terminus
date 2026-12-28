@@ -6317,8 +6317,10 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             @"CLEAN_READ PROGRESS current=%lu total=%lu pointer=%@ elapsed_ms=%llu",
             (unsigned long)(wordIndex + 1), (unsigned long)wordCount,
             Hex64(wordAddress), ElapsedMilliseconds(cleanReadStart)]];
+        @autoreleasepool {
         if (![self read64AtAddress:wordAddress value:&word error:error]) {
             return NO;
+        }
         }
         size_t wordOffset = (size_t)(cursor - wordAddress);
         size_t available = sizeof(word) - wordOffset;
@@ -6330,9 +6332,10 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         ++wordIndex;
     }
     [self emit:[NSString stringWithFormat:
-        @"CLEAN_READ PASS address=%@ size=0x%zx primitive=ane_fixed_copyout_qword target_mutation=0 relay_restored=1 qwords=%lu elapsed_ms=%llu",
+        @"CLEAN_READ PASS address=%@ size=0x%zx primitive=ane_fixed_copyout_qword target_mutation=0 relay_restored=1 qwords=%lu elapsed_ms=%llu avail_mb=%llu",
         Hex64(address), size, (unsigned long)wordCount,
-        ElapsedMilliseconds(cleanReadStart)]];
+        ElapsedMilliseconds(cleanReadStart),
+        (unsigned long long)(os_proc_available_memory() >> 20)]];
     return YES;
 }
 

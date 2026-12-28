@@ -4,6 +4,7 @@
 #import "../krw/krw.h"
 
 #import <unistd.h>
+#import <string.h>
 
 static NSString *gJBError = @"";
 
@@ -206,20 +207,38 @@ static int JBFindSelfProc(uint64_t allproc, uint64_t *selfProc,
     uint64_t cur = first;
     for (unsigned i = 0; i < 4096; i++) {
         uint32_t pid = UINT32_MAX;
-        status = useBulk ? JBBulkRead32(cur + o->proc_pid, &pid) :
-            JBRead32(cur + o->proc_pid, &pid, logger, @"proc.p_pid");
-        if (status != KRWStatusOK) return status;
-        if (pid == want) {
+        uint64_t next = 0;
+        if (useBulk) {
+            /* One 0x68-byte batched read covers le_next (+0) and p_pid
+             * (+0x60): the deferred restore makes the 14-qword batch cost
+             * one restore instead of fourteen. */
+            uint8_t node[0x68];
+            memset(node, 0, sizeof node);
+            status = krw_kreadbuf(cur, node, sizeof node);
+            if (status != KRWStatusOK) return status;
+            memcpy(&next, node + o->proc_list_next, sizeof next);
+            next = JBCanonicalize39(next);
+            memcpy(&pid, node + o->proc_pid, sizeof pid);
+        } else {
+            status = JBRead32(cur + o->proc_pid, &pid, logger,
+                              @"proc.p_pid");
+            if (status != KRWStatusOK) return status;
+            if (pid == want) {
+                *selfProc = cur;
+                JBLog(logger, @"JB SELF pid=%u proc=0x%016llx scan=%u",
+                    want, cur, i);
+                return KRWStatusOK;
+            }
+            status = JBRead64(cur + o->proc_list_next, &next, logger,
+                              @"proc.le_next");
+            if (status != KRWStatusOK) return status;
+        }
+        if (useBulk && pid == want) {
             *selfProc = cur;
             JBLog(logger, @"JB SELF pid=%u proc=0x%016llx scan=%u", want,
                 cur, i);
             return KRWStatusOK;
         }
-        uint64_t next = 0;
-        status = useBulk ? JBBulkRead64(cur + o->proc_list_next, &next) :
-            JBRead64(cur + o->proc_list_next, &next, logger,
-                     @"proc.le_next");
-        if (status != KRWStatusOK) return status;
         if (!JBIsKernelPointer(next)) break;
         if (next == cur) break;
         cur = next;

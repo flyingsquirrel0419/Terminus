@@ -5886,8 +5886,13 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         message->extentSize = (uint32_t)amount;
         message->length = (int32_t)amount;
         __sync_synchronize();
+        [self emit:[NSString stringWithFormat:
+            @"SOCKET READ fd1=%d src=%@ size=%zu", _socketCarrierFDs[1],
+            Hex64(cursor), amount]];
         ssize_t copied = recv(_socketCarrierFDs[1], destination, amount,
                               MSG_PEEK | MSG_DONTWAIT);
+        [self emit:[NSString stringWithFormat:
+            @"SOCKET READ got=%zd errno=%d", copied, errno]];
         if (copied != (ssize_t)amount) {
             return [self fail:[NSString stringWithFormat:
                 @"stable socket read copied %zd of %zu bytes at %@ errno=%d",
@@ -5916,7 +5921,13 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     message->extentSize = (uint32_t)size;
     message->length = 0;
     __sync_synchronize();
+    [self emit:[NSString stringWithFormat:
+        @"SOCKET STORE fd0=%d target=%@ size=%zu seq=%llu",
+        _socketCarrierFDs[0], Hex64(address), size,
+        (unsigned long long)_socketCarrierWriteCalls]];
     ssize_t written = send(_socketCarrierFDs[0], input, size, MSG_DONTWAIT);
+    [self emit:[NSString stringWithFormat:
+        @"SOCKET STORE sent=%zd errno=%d", written, errno]];
 
     // A successful append raises the receive byte count. Copying the saved
     // high-water word back into the queue and letting the kernel add eight

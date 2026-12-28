@@ -276,10 +276,49 @@ static int JBAllProcCandidateMatches(uint64_t allproc, uint64_t *headOut,
      * A first element whose le_prev slot points back at it identifies the
      * head, so recover allproc from le_prev. A wrong mid-list pointer is
      * rejected by the pid check on the back slot: a real head slot holds
-     * no pid, a previous element does. */
+     * no pid, a previous element does.
+     *
+     * The 24B119 queue shows another shape: head -> proc0 (pid 0) with
+     * le_prev holding the previous element (first - 0xa8) instead of the
+     * head -- the SMR-protected list no longer stores &head there.  Validate
+     * that shape by walking forward: a real allproc walk yields valid
+     * kernel pointers with distinct plausible pids; junk queues collapse
+     * within a few hops. */
     JBLog(logger, @"JB ALLPROC cand le_prev mismatch head=0x%016llx "
         "first=0x%016llx firstpid=%u prev=0x%016llx", allproc, first, pid,
         prev);
+    if (pid == 0) {
+        uint64_t walker = first;
+        uint32_t lastPid = 0;
+        unsigned validHops = 0;
+        BOOL walkOK = YES;
+        for (unsigned hop = 0; hop < 4; hop++) {
+            uint64_t next = 0;
+            uint32_t nextPid = UINT32_MAX;
+            if (JBBulkRead64(walker + o->proc_list_next, &next) !=
+                    KRWStatusOK ||
+                !JBIsKernelPointer(next) || next == walker) {
+                walkOK = NO;
+                break;
+            }
+            if (JBBulkRead32(next + o->proc_pid, &nextPid) != KRWStatusOK ||
+                nextPid == UINT32_MAX || nextPid == lastPid) {
+                walkOK = NO;
+                break;
+            }
+            validHops++;
+            lastPid = nextPid;
+            walker = next;
+        }
+        if (walkOK && validHops == 4) {
+            JBLog(logger, @"JB ALLPROC walk-validated head=0x%016llx "
+                "first=0x%016llx hop4pid=%u", allproc, first, lastPid);
+            *headOut = allproc;
+            return 1;
+        }
+        JBLog(logger, @"JB ALLPROC cand walk-validation failed after %u hops",
+            validHops);
+    }
     if (!JBIsKernelPointer(prev) || pid > 99999) {
         return 0;
     }

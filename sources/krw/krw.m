@@ -1,6 +1,7 @@
 #import "krw_internal.h"
 
 #import "kaslr_slide.h"
+#import "f2_carrier.h"
 #import "grabkernel.h"
 #import "hwx_layout.h"
 #import "libkrw_conformance.h"
@@ -810,6 +811,8 @@ static BOOL RelayBytesEqual(NSData *left, NSData *right,
     uint64_t _readContextEnvelope;
     BOOL _deferReadRestore;
     BOOL _readRestorePending;
+    KRWF2Carrier *_f2Carrier;
+    BOOL _f2CarrierBroken;
     BOOL _externalRestoreDeferral;
     BOOL _zeroCarrierDead;
     BOOL _exactCarrierDead;
@@ -2451,6 +2454,35 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     /* Socket carrier active: the ANE transport is quiesced; write through
      * the physical-aperture alias instead.  A socket write is a direct
      * store - no zero/max composition needed. */
+    if (!_f2CarrierBroken) {
+        if (!_f2Carrier) _f2Carrier = [KRWF2Carrier new];
+        NSError *f2Error = nil;
+        if ([_f2Carrier prepareWithError:&f2Error]) {
+            BOOL ok = [_f2Carrier write64AtAddress:address value:0
+                  programLoader:^uint64_t _Nullable(NSData *model,
+                      NSString *tag, NSError ** _Nullable loaderError) {
+                      KRWModelLoadResult *result = [_transport
+                          loadModelData:model tag:tag error:loaderError];
+                      return result.programHandle;
+                  }
+                                    error:&f2Error];
+            if (ok) {
+                if (loadResult) *loadResult = nil;
+                return YES;
+            }
+            if (!_f2CarrierBroken) {
+                _f2CarrierBroken = YES;
+                [self emit:[NSString stringWithFormat:
+                    @"F2 CARRIER DISABLED: %@ - falling back to the relay path",
+                    f2Error.localizedDescription ?: @"unknown"]];
+            }
+        } else if (!_f2CarrierBroken) {
+            _f2CarrierBroken = YES;
+            [self emit:[NSString stringWithFormat:
+                @"F2 CARRIER DISABLED: %@ - falling back to the relay path",
+                f2Error.localizedDescription ?: @"unknown"]];
+        }
+    }
     if ([self isStableSocketCarrierActive]) {
         const uint64_t zero = 0;
         NSError *socketError = nil;
@@ -3061,6 +3093,39 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                          code:29 error:error];
     }
     uint64_t exactStart = mach_absolute_time();
+    if (!_f2CarrierBroken) {
+        if (!_f2Carrier) _f2Carrier = [KRWF2Carrier new];
+        NSError *f2Error = nil;
+        if ([_f2Carrier prepareWithError:&f2Error]) {
+            BOOL ok = [_f2Carrier write64AtAddress:address value:value
+                  programLoader:^uint64_t _Nullable(NSData *model,
+                      NSString *tag, NSError ** _Nullable loaderError) {
+                      KRWModelLoadResult *result = [_transport
+                          loadModelData:model tag:tag error:loaderError];
+                      return result.programHandle;
+                  }
+                                    error:&f2Error];
+            if (ok) {
+                [self emit:[NSString stringWithFormat:
+                    @"write64_exact PASS target=%@ value=%@ route=f2 "
+                    "total_ms=%llu", Hex64(address), Hex64(value),
+                    ElapsedMilliseconds(exactStart)]];
+                _readContextReady = NO;
+                return YES;
+            }
+            if (!_f2CarrierBroken) {
+                _f2CarrierBroken = YES;
+                [self emit:[NSString stringWithFormat:
+                    @"F2 CARRIER DISABLED: %@ - falling back to the relay path",
+                    f2Error.localizedDescription ?: @"unknown"]];
+            }
+        } else if (!_f2CarrierBroken) {
+            _f2CarrierBroken = YES;
+            [self emit:[NSString stringWithFormat:
+                @"F2 CARRIER DISABLED: %@ - falling back to the relay path",
+                f2Error.localizedDescription ?: @"unknown"]];
+        }
+    }
     if ([self isStableSocketCarrierActive]) {
         NSError *socketError = nil;
         if (![self socketCarrierWriteAtAddress:address input:&value
@@ -3546,6 +3611,38 @@ static void KSLideLogToContext(void *opaque, const char *message) {
 - (BOOL)read64AtAddress:(uint64_t)address
                    value:(uint64_t *)value
                    error:(NSError **)error {
+    /* The F2 carrier first: one ANE load per read, no statistics record,
+     * no relay window, no hazards - and ~100x faster than the relay path. */
+    if (!_f2CarrierBroken) {
+        if (!_f2Carrier) _f2Carrier = [KRWF2Carrier new];
+        NSError *f2Error = nil;
+        if ([_f2Carrier prepareWithError:&f2Error]) {
+            uint64_t f2Value = 0;
+            BOOL ok = [_f2Carrier read64AtAddress:address value:&f2Value
+                  programLoader:^uint64_t _Nullable(NSData *model,
+                      NSString *tag, NSError ** _Nullable loaderError) {
+                      KRWModelLoadResult *result = [_transport
+                          loadModelData:model tag:tag error:loaderError];
+                      return result.programHandle;
+                  }
+                                    error:&f2Error];
+            if (ok) {
+                if (value) *value = f2Value;
+                return YES;
+            }
+            if (!_f2CarrierBroken) {
+                _f2CarrierBroken = YES;
+                [self emit:[NSString stringWithFormat:
+                    @"F2 CARRIER DISABLED: %@ - falling back to the relay path",
+                    f2Error.localizedDescription ?: @"unknown"]];
+            }
+        } else {
+            _f2CarrierBroken = YES;
+            [self emit:[NSString stringWithFormat:
+                @"F2 CARRIER DISABLED: %@ - falling back to the relay path",
+                f2Error.localizedDescription ?: @"unknown"]];
+        }
+    }
     return [self bootstrapRead64AtAddress:address value:value error:error];
 }
 

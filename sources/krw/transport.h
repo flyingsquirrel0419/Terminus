@@ -13,6 +13,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, copy) NSString *modelFilename;
 @property(nonatomic, copy) NSString *errorChain;
 @property(nonatomic, strong, nullable) NSError *loadError;
+/// The IOConnect port the model was loaded through (F2 sel0 calls need the
+/// same connection the program handle is bound to).
+@property(nonatomic, strong, nullable) id loadConnection;
 @end
 
 @interface KRWTransport : NSObject

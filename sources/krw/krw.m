@@ -1551,11 +1551,25 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             BOOL ok = headerVA != 0 &&
                 [_f2Carrier read64AtAddress:headerVA value:&headerValue
                      headerVA:headerVA
-                  programLoader:^uint64_t(NSData *model,
+                  programLoader:^KRWF2Load *(NSData *model,
                       NSString *tag, NSError ** _Nullable loaderError) {
                       KRWModelLoadResult *result = [_transport
-                          loadModelData:model tag:tag error:loaderError];
-                      return result.programHandle;
+                          loadModelDataHeld:model tag:tag
+                                      error:loaderError];
+                      KRWF2Load *load = [KRWF2Load new];
+                      load.programHandle = result.programHandle;
+                      KRWModelLoadResult *held = result;
+                      load.unload = ^{
+                          NSError *unloadError = nil;
+                          if (![_transport unloadHeldModel:held
+                                                     error:&unloadError]) {
+                              fprintf(stderr, "F2 HELD UNLOAD FAIL tag=%s error=%s\n",
+                                  held.tag ? held.tag.UTF8String : "?",
+                                  unloadError.localizedDescription ?
+                                      unloadError.localizedDescription.UTF8String : "?");
+                          }
+                      };
+                      return load;
                   }
                                     error:&f2Error];
             if (ok && headerValue == 0x0100000cfeedfacfULL) {
@@ -2516,11 +2530,25 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         NSError *f2Error = nil;
         if ([_f2Carrier prepareWithError:&f2Error]) {
             BOOL ok = [_f2Carrier write64AtAddress:address value:0
-                  programLoader:^uint64_t(NSData *model,
+                  programLoader:^KRWF2Load *(NSData *model,
                       NSString *tag, NSError ** _Nullable loaderError) {
                       KRWModelLoadResult *result = [_transport
-                          loadModelData:model tag:tag error:loaderError];
-                      return result.programHandle;
+                          loadModelDataHeld:model tag:tag
+                                      error:loaderError];
+                      KRWF2Load *load = [KRWF2Load new];
+                      load.programHandle = result.programHandle;
+                      KRWModelLoadResult *held = result;
+                      load.unload = ^{
+                          NSError *unloadError = nil;
+                          if (![_transport unloadHeldModel:held
+                                                     error:&unloadError]) {
+                              fprintf(stderr, "F2 HELD UNLOAD FAIL tag=%s error=%s\n",
+                                  held.tag ? held.tag.UTF8String : "?",
+                                  unloadError.localizedDescription ?
+                                      unloadError.localizedDescription.UTF8String : "?");
+                          }
+                      };
+                      return load;
                   }
                                     error:&f2Error];
             if (ok) {
@@ -3155,11 +3183,25 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         NSError *f2Error = nil;
         if ([_f2Carrier prepareWithError:&f2Error]) {
             BOOL ok = [_f2Carrier write64AtAddress:address value:value
-                  programLoader:^uint64_t(NSData *model,
+                  programLoader:^KRWF2Load *(NSData *model,
                       NSString *tag, NSError ** _Nullable loaderError) {
                       KRWModelLoadResult *result = [_transport
-                          loadModelData:model tag:tag error:loaderError];
-                      return result.programHandle;
+                          loadModelDataHeld:model tag:tag
+                                      error:loaderError];
+                      KRWF2Load *load = [KRWF2Load new];
+                      load.programHandle = result.programHandle;
+                      KRWModelLoadResult *held = result;
+                      load.unload = ^{
+                          NSError *unloadError = nil;
+                          if (![_transport unloadHeldModel:held
+                                                     error:&unloadError]) {
+                              fprintf(stderr, "F2 HELD UNLOAD FAIL tag=%s error=%s\n",
+                                  held.tag ? held.tag.UTF8String : "?",
+                                  unloadError.localizedDescription ?
+                                      unloadError.localizedDescription.UTF8String : "?");
+                          }
+                      };
+                      return load;
                   }
                                     error:&f2Error];
             if (ok) {
@@ -3684,11 +3726,25 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             BOOL ok = [_f2Carrier read64AtAddress:address value:&f2Value
                      headerVA:self.runtimeKernelBase >= 0x8000 ?
                          self.runtimeKernelBase - 0x8000 : 0
-                  programLoader:^uint64_t(NSData *model,
+                  programLoader:^KRWF2Load *(NSData *model,
                       NSString *tag, NSError ** _Nullable loaderError) {
                       KRWModelLoadResult *result = [_transport
-                          loadModelData:model tag:tag error:loaderError];
-                      return result.programHandle;
+                          loadModelDataHeld:model tag:tag
+                                      error:loaderError];
+                      KRWF2Load *load = [KRWF2Load new];
+                      load.programHandle = result.programHandle;
+                      KRWModelLoadResult *held = result;
+                      load.unload = ^{
+                          NSError *unloadError = nil;
+                          if (![_transport unloadHeldModel:held
+                                                     error:&unloadError]) {
+                              fprintf(stderr, "F2 HELD UNLOAD FAIL tag=%s error=%s\n",
+                                  held.tag ? held.tag.UTF8String : "?",
+                                  unloadError.localizedDescription ?
+                                      unloadError.localizedDescription.UTF8String : "?");
+                          }
+                      };
+                      return load;
                   }
                                     error:&f2Error];
             if (ok) {

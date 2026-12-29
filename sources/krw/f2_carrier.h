@@ -7,6 +7,15 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// A loaded F2 program: the sel0 target handle plus the unload block that
+/// must run AFTER sel0 (lara-f2's load → sel0 → unload lifetime).  Calling
+/// unload before sel0 recycles the program's result buffer and returns
+/// stale content.
+@interface KRWF2Load : NSObject
+@property(nonatomic) uint64_t programHandle;
+@property(nonatomic, copy, nullable) void (^unload)(void);
+@end
+
 @interface KRWF2Carrier : NSObject
 
 /// Loads the h16 F2 templates from the app bundle.  Returns NO when the
@@ -20,15 +29,18 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)read64AtAddress:(uint64_t)T
                   value:(uint64_t *)value
                headerVA:(uint64_t)headerVA
-          programLoader:(uint64_t (^)(NSData *model, NSString *tag,
-                                                 NSError ** _Nullable error))loader
+          programLoader:(KRWF2Load * _Nullable (^)(NSData *model,
+                              NSString *tag,
+                              NSError ** _Nullable error))loader
                   error:(NSError ** _Nullable)error;
 
-/// kwrite64: loads the patched write model for (T, V) and runs the sel0 call.
+/// kwrite64: loads the patched write model for (T, V); the store executes
+/// during the load.  The loader's unload block runs right after.
 - (BOOL)write64AtAddress:(uint64_t)T
                    value:(uint64_t)V
-           programLoader:(uint64_t (^)(NSData *model, NSString *tag,
-                                                  NSError ** _Nullable error))loader
+           programLoader:(KRWF2Load * _Nullable (^)(NSData *model,
+                              NSString *tag,
+                              NSError ** _Nullable error))loader
                    error:(NSError ** _Nullable)error;
 
 @end

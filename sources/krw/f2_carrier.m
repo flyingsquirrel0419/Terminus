@@ -152,8 +152,9 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
  * C = out80 - magic.  Two header reads must agree, otherwise the seed
  * constant is used (and a caller-side verification still applies). */
 - (BOOL)calibrateWithHeaderAddress:(uint64_t)headerVA
-                     programLoader:(uint64_t (^)(NSData *, NSString *,
-                                                    NSError ** _Nullable))loader
+                     programLoader:(KRWF2Load * _Nullable (^)(NSData *,
+                                        NSString *,
+                                        NSError ** _Nullable))loader
                              error:(NSError ** _Nullable)error {
     uint64_t first = 0, second = 0;
     for (int attempt = 0; attempt < 2; ++attempt) {
@@ -173,9 +174,10 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
          * a previous target (F2 patches the template per operation). */
         NSString *tag = [NSString stringWithFormat:@"f2cal-%llu",
             (unsigned long long)++gF2LoadSequence];
-        uint64_t phc = loader(gF2ReadTemplate, tag, error);
-        if (!phc) return NO;
-        uint64_t outc = [self sel0:phc];
+        KRWF2Load *load = loader(gF2ReadTemplate, tag, error);
+        if (!load.programHandle) return NO;
+        uint64_t outc = [self sel0:load.programHandle];
+        if (load.unload) load.unload();
         if (!outc) {
             if (error) *error = [NSError errorWithDomain:@"KRWF2Carrier"
                 code:5 userInfo:@{NSLocalizedDescriptionKey:
@@ -201,7 +203,7 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
 - (BOOL)read64AtAddress:(uint64_t)T
                   value:(uint64_t *)value
                  headerVA:(uint64_t)headerVA
-          programLoader:(uint64_t (^)(NSData *, NSString *,
+          programLoader:(KRWF2Load * _Nullable (^)(NSData *, NSString *,
                                                  NSError ** _Nullable))loader
                   error:(NSError ** _Nullable)error {
     if (!gF2ReadTemplate || !loader) return NO;
@@ -229,9 +231,12 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
      * aned cache key can serve a program compiled for a stale target. */
     NSString *tag = [NSString stringWithFormat:@"f2r-%llu",
         (unsigned long long)++gF2LoadSequence];
-    uint64_t ph = loader(gF2ReadTemplate, tag, error);
-    if (!ph) return NO;
-    uint64_t out80 = [self sel0:ph];
+    KRWF2Load *load = loader(gF2ReadTemplate, tag, error);
+    if (!load.programHandle) return NO;
+    uint64_t out80 = [self sel0:load.programHandle];
+    /* lara-f2's lifetime: sel0 first, unload after - the scheduled unload
+     * must not recycle the program (and its result buffer) before sel0. */
+    if (load.unload) load.unload();
     if (!out80) {
         if (error) *error = [NSError errorWithDomain:@"KRWF2Carrier" code:3
             userInfo:@{NSLocalizedDescriptionKey:
@@ -243,7 +248,7 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
 }
 - (BOOL)write64AtAddress:(uint64_t)T
                    value:(uint64_t)V
-           programLoader:(uint64_t (^)(NSData *, NSString *,
+           programLoader:(KRWF2Load * _Nullable (^)(NSData *, NSString *,
                                                   NSError ** _Nullable))loader
                    error:(NSError ** _Nullable)error {
     if (!gF2WriteTemplate || !loader) return NO;
@@ -275,11 +280,12 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
     memcpy(b + kF2PoWriteX20AddZero2, &d20, 4);
     NSString *tag = [NSString stringWithFormat:@"f2w-%llu",
         (unsigned long long)++gF2LoadSequence];
-    uint64_t ph = loader(gF2WriteTemplate, tag, error);
-    if (!ph) return NO;
+    KRWF2Load *load = loader(gF2WriteTemplate, tag, error);
+    if (!load.programHandle) return NO;
     /* The write executes during the model load (the 23-op program's DMA
      * performs the store) - lara-f2's kwrite64 unloads immediately after
      * the load with no sel0 call. */
+    if (load.unload) load.unload();
     return YES;
 }
 

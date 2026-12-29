@@ -610,19 +610,12 @@ static BOOL KRWDirectLoadClonedModel(
             if (error) *error = directoryError;
             return NO;
         }
-        /* Clean the stale model files: every load writes a per-load .hwx
-         * and the unload deletes it, but a crashed or exhausted session
-         * leaves them behind - thousands accumulate across runs. */
-        NSError *cleanError = nil;
-        NSArray *stale = [[NSFileManager defaultManager]
-            contentsOfDirectoryAtURL:_modelDirectory
-            includingPropertiesForKeys:nil options:0 error:&cleanError];
-        for (NSURL *file in stale) {
-            if ([[file pathExtension] isEqualToString:@"hwx"]) {
-                [[NSFileManager defaultManager] removeItemAtURL:file
-                                                          error:nil];
-            }
-        }
+        /* The per-load .hwx files must NOT be swept here: aned maps them
+         * for its program instances, and its exhausted instances stay
+         * mapped across runs - deleting a mapped model's backing file
+         * faults aned (the 234843 panic, aned pid 2026, far
+         * 0xffffffed00000000).  The files live in the app's own sandbox;
+         * the user or iOS storage management can clear them. */
         _heldObjects = [NSMutableArray array];
         [_heldObjects addObject:_client];
         _cleanupQueue = dispatch_queue_create(

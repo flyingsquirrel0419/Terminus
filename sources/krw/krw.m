@@ -2459,7 +2459,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         NSError *f2Error = nil;
         if ([_f2Carrier prepareWithError:&f2Error]) {
             BOOL ok = [_f2Carrier write64AtAddress:address value:0
-                  programLoader:^uint64_t _Nullable(NSData *model,
+                  programLoader:^uint64_t(NSData *model,
                       NSString *tag, NSError ** _Nullable loaderError) {
                       KRWModelLoadResult *result = [_transport
                           loadModelData:model tag:tag error:loaderError];
@@ -3098,7 +3098,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         NSError *f2Error = nil;
         if ([_f2Carrier prepareWithError:&f2Error]) {
             BOOL ok = [_f2Carrier write64AtAddress:address value:value
-                  programLoader:^uint64_t _Nullable(NSData *model,
+                  programLoader:^uint64_t(NSData *model,
                       NSString *tag, NSError ** _Nullable loaderError) {
                       KRWModelLoadResult *result = [_transport
                           loadModelData:model tag:tag error:loaderError];
@@ -3619,7 +3619,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         if ([_f2Carrier prepareWithError:&f2Error]) {
             uint64_t f2Value = 0;
             BOOL ok = [_f2Carrier read64AtAddress:address value:&f2Value
-                  programLoader:^uint64_t _Nullable(NSData *model,
+                  programLoader:^uint64_t(NSData *model,
                       NSString *tag, NSError ** _Nullable loaderError) {
                       KRWModelLoadResult *result = [_transport
                           loadModelData:model tag:tag error:loaderError];

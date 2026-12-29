@@ -810,6 +810,7 @@ static BOOL RelayBytesEqual(NSData *left, NSData *right,
     uint64_t _readContextEnvelope;
     BOOL _deferReadRestore;
     BOOL _readRestorePending;
+    BOOL _externalRestoreDeferral;
     BOOL _zeroCarrierDead;
     BOOL _exactCarrierDead;
     NSData *_deferredRelayBefore;
@@ -945,6 +946,7 @@ static BOOL RelayBytesEqual(NSData *left, NSData *right,
                                error:(NSError **)error;
 - (BOOL)flushDeferredReadRestoreWithError:(NSError **)error;
 - (void)loadCarrierBreakerStateForSlide:(uint64_t)slide;
+- (void)setReadRestoreDeferral:(BOOL)deferred;
 - (void)saveCarrierBreakerState;
 - (BOOL)preparePlausibleFreezeValuesForControl:(uint64_t)control
                                           tick:(uint64_t *)tickOut
@@ -4495,6 +4497,11 @@ static void KSLideLogToContext(void *opaque, const char *message) {
 /* Run the relay restore that batched reads deferred.  Restores the six
  * owned qwords from the deferred baseline, verifies, and adopts a
  * maintenance-rewritten snapshot when the compare mismatches. */
+- (void)setReadRestoreDeferral:(BOOL)deferred {
+    _externalRestoreDeferral = deferred;
+    if (!deferred) _deferReadRestore = NO;
+}
+
 - (BOOL)flushDeferredReadRestoreWithError:(NSError **)error {
     if (!_readRestorePending) return YES;
     _readRestorePending = NO;
@@ -6588,6 +6595,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
      * restore is ~12 ANE loads, and ~450 loads per session exhaust aned's
      * resources (runs 11-14 all died at the restore, not the read). */
     if (wordCount > 1) _deferReadRestore = YES;
+    if (_externalRestoreDeferral) _deferReadRestore = YES;
     while (remaining != 0) {
         uint64_t wordAddress = cursor & ~7ULL;
         uint64_t word = 0;
@@ -6610,7 +6618,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         remaining -= amount;
         ++wordIndex;
     }
-    if (_deferReadRestore) {
+    if (_deferReadRestore && !_externalRestoreDeferral) {
         _deferReadRestore = NO;
         NSError *flushError = nil;
         if (![self flushDeferredReadRestoreWithError:&flushError]) {

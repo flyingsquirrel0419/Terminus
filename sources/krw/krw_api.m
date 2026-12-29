@@ -362,6 +362,42 @@ int krw_kreadbuf(uint64_t address, void *output, size_t size) {
     }
 }
 
+int krw_read_restore_defer_begin(void) {
+    NSRecursiveLock *lock = GlobalLock();
+    [lock lock];
+    @try {
+        if (!gContext.ready) {
+            return SetError(KRWStatusNotReady,
+                @"restore deferral requested before KRW initialization");
+        }
+        [gContext setReadRestoreDeferral:YES];
+        return KRWStatusOK;
+    } @finally {
+        [lock unlock];
+    }
+}
+
+int krw_read_restore_defer_end(void) {
+    NSRecursiveLock *lock = GlobalLock();
+    [lock lock];
+    @try {
+        if (!gContext.ready) {
+            return SetError(KRWStatusNotReady,
+                @"restore deferral end before KRW initialization");
+        }
+        NSError *error = nil;
+        BOOL ok = [gContext flushDeferredReadRestoreWithError:&error];
+        [gContext setReadRestoreDeferral:NO];
+        if (!ok) {
+            return SetError(KRWStatusPrimitiveFailed,
+                error.localizedDescription ?: @"deferred restore failed");
+        }
+        return KRWStatusOK;
+    } @finally {
+        [lock unlock];
+    }
+}
+
 int krw_kread_bulk_session_begin(void) {
     uint64_t start = mach_absolute_time();
     NSRecursiveLock *lock = GlobalLock();

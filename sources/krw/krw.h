@@ -72,6 +72,12 @@ FOUNDATION_EXPORT int krw_kreadbuf(uint64_t kaddr,
 /// Unavailable on the 24B156 socket targets after carrier setup.
 FOUNDATION_EXPORT int krw_kread_bulk_session_begin(void);
 FOUNDATION_EXPORT int krw_kread_bulk_session_end(void);
+
+/// Defer the sealed read's relay restore across multiple krw_kreadbuf calls.
+/// Every call inside the deferred span skips its restore; the restore runs once
+/// at krw_read_restore_defer_end().  Always pair begin with end.
+FOUNDATION_EXPORT int krw_read_restore_defer_begin(void);
+FOUNDATION_EXPORT int krw_read_restore_defer_end(void);
 /// Exact aligned-qword store observed through an open bulk session.
 /// Unavailable on the 24B156 socket targets after carrier setup.
 FOUNDATION_EXPORT int krw_kwrite64_observed(uint64_t kaddr, uint64_t value);

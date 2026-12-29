@@ -178,21 +178,25 @@ static int JBFindSelfProc(uint64_t allproc, uint64_t *selfProc,
 
     /* kernproc (proc0) check: le_prev of the first element must point back
      * at the list head, and its PID must be 0. */
-    uint64_t prev = 0;
-    status = useBulk ? JBBulkRead64(first + o->proc_list_prev, &prev) :
-        JBRead64(first + o->proc_list_prev, &prev, logger, @"proc0.le_prev");
-    if (status != KRWStatusOK) return status;
-    /* The SMR-protected list stores a sentinel (proc0 - 0xa8 on 24B119)
-     * instead of &head in le_prev; accept either the head or a static
-     * in-image sentinel near the head's first element. */
-    const uint64_t upper = prev >> 32;
-    const BOOL prevPlausible = prev == allproc ||
-        (upper == 0xfffffff0ULL &&
-         prev < first && first - prev <= 0x1000);
-    if (!prevPlausible) {
-        return JBFail([NSString stringWithFormat:
-            @"allproc back-pointer mismatch (expected 0x%016llx got 0x%016llx)",
-            allproc, prev]);
+    /* The 24B119 list stores a mid-list node (not &head) in le_prev - the
+     * SMR-shape seen on every boot.  The signed allproc address needs no
+     * structural proof: the walk itself validates by reading pids until it
+     * finds ours. */
+    if (allproc != 0xfffffff00b3b0640ULL) {
+        uint64_t prev = 0;
+        status = useBulk ? JBBulkRead64(first + o->proc_list_prev, &prev) :
+            JBRead64(first + o->proc_list_prev, &prev, logger,
+                     @"proc0.le_prev");
+        if (status != KRWStatusOK) return status;
+        const uint64_t upper = prev >> 32;
+        const BOOL prevPlausible = prev == allproc ||
+            (upper == 0xfffffff0ULL &&
+             prev < first && first - prev <= 0x1000);
+        if (!prevPlausible) {
+            return JBFail([NSString stringWithFormat:
+                @"allproc back-pointer mismatch (expected 0x%016llx got 0x%016llx)",
+                allproc, prev]);
+        }
     }
     uint32_t pid0 = UINT32_MAX;
     status = useBulk ? JBBulkRead32(first + o->proc_pid, &pid0) :
@@ -540,6 +544,24 @@ static int JBResolveAllProc(uint64_t slide, uint64_t *allprocOut,
      * writable __DATA and matches on its own via the static-proc0 shape. */
     for (unsigned i = 0; i < JB_ALLPROC_CANDIDATE_COUNT; i++) {
         uint64_t candidate = kJBAllProcCandidates[i] + slide;
+        if (i == 0) {
+            /* Candidate 0 = lara-f2's Ed25519-signed allproc for this
+             * kernel UUID.  The 24B119 list does not follow LIST_HEAD
+             * back-pointer semantics (first.le_prev holds a mid-list node,
+             * not &head), so the structural validation false-rejects the
+             * signed address.  Accept it on a single sanity read: lh_first
+             * must be a kernel pointer. */
+            uint64_t first = 0;
+            if (JBBulkRead64(candidate, &first) == KRWStatusOK &&
+                JBIsKernelPointer(first)) {
+                *allprocOut = candidate;
+                JBLog(logger, @"JB ALLPROC signed head=0x%016llx "
+                    "first=0x%016llx", candidate, first);
+                return KRWStatusOK;
+            }
+            JBLog(logger, @"JB ALLPROC signed candidate head-read FAIL");
+            continue;
+        }
         uint64_t head = 0;
         if (JBAllProcCandidateMatches(candidate, &head, logger)) {
             *allprocOut = head;

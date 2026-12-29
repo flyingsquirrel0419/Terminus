@@ -5221,8 +5221,16 @@ static void KSLideLogToContext(void *opaque, const char *message) {
 }
 
 - (BOOL)isStableSocketCarrierActive {
-    return _socketCarrierActive && _socketCarrierANEStopped &&
+    BOOL active = _socketCarrierActive && _socketCarrierANEStopped &&
         !_socketCarrierFaulted && !_socketCarrierQueueRestored;
+    if (_socketCarrierActive && !active) {
+        [self emit:[NSString stringWithFormat:
+            @"SOCKET CARRIER INACTIVE flags active=%d stopped=%d faulted=%d "
+            "queue_restored=%d", _socketCarrierActive,
+            _socketCarrierANEStopped, _socketCarrierFaulted,
+            _socketCarrierQueueRestored]];
+    }
+    return active;
 }
 
 - (BOOL)openStableSocketCarrierWithError:(NSError **)error {

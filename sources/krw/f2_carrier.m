@@ -14,6 +14,7 @@
 typedef mach_port_t io_service_t;
 typedef mach_port_t io_object_t;
 typedef mach_port_t io_connect_t;
+typedef mach_port_t io_iterator_t;
 extern kern_return_t IOServiceOpen(io_service_t service, task_t owningTask,
     uint32_t type, io_connect_t *connect);
 extern kern_return_t IOObjectRelease(io_object_t object);
@@ -42,6 +43,8 @@ static const uint32_t kF2PoReadPX28Add   = 17696;
 // ane_template.slots
 static const uint32_t kF2SlotX21Lo       = 367;
 static const uint32_t kF2SlotX21Hi       = 368;
+static const uint32_t kF2SlotX20Lo       = 369;
+static const uint32_t kF2SlotX20Hi       = 370;
 static const uint32_t kF2SlotX20Add      = 373;
 static const uint32_t kF2SlotX28Add      = 301;
 // ane_template.write / .patch_offsets.write

@@ -37,7 +37,7 @@ static BOOL JBIsKernelPointer(uint64_t value)
     if (value == 0) return NO;
     const uint64_t upper = value >> 32;
     return upper == 0xfffffff0ULL ||
-        (upper >= 0xffffffe8ULL && upper <= 0xffffffeeULL);
+        (upper >= 0xffffffe0ULL && upper <= 0xffffffeeULL);
 }
 
 /* Kernel data pointers live in the kernel image or in kernel-managed heap
@@ -313,21 +313,12 @@ static int JBAllProcCandidateMatches(uint64_t allproc, uint64_t *headOut,
     JBLog(logger, @"JB ALLPROC cand le_prev mismatch head=0x%016llx "
         "first=0x%016llx firstpid=%u prev=0x%016llx", allproc, first, pid,
         prev);
-    if (pid == 0 && (first >> 32) == 0xfffffff0ULL) {
-        /* Two shapes seen on 24B119:
-         *  (a) the walk validation: four forward hops of valid kernel
-         *      pointers with distinct plausible pids;
-         *  (b) the static-proc0 shape: lh_first is the static in-image
-         *      proc0 (run8/9: first = head - 0x9e470, pid 0) whose +8 slot
-         *      holds an SMR sentinel 0xa8 below it instead of &head.
-         *      Accept (b) only for a static image pointer with pid 0 --
-         *      junk queues with a zero qword at +0x60 cannot reach a static
-         *      in-image address. */
-        JBLog(logger, @"JB ALLPROC static-proc0 head=0x%016llx "
-            "first=0x%016llx", allproc, first);
-        *headOut = allproc;
-        return 1;
-    }
+    /* The 082401-era static-proc0 acceptance was removed: candidate 1
+     * (0xb39e318, an adjacent list) also carries a pid-0 first element and
+     * matched the same shape - lara-f2's signed profile puts the real
+     * allproc at 0xb3b0640, whose lh_first is launchd (a heap pointer).
+     * The real head validates through the standard le_prev back-pointer
+     * below. */
     if (!JBIsKernelPointer(prev) || pid > 99999) {
         return 0;
     }

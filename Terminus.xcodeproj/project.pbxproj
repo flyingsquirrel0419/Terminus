@@ -56,6 +56,7 @@
 		A200000000000000000000F2 /* f2_carrier.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = f2_carrier.m; sourceTree = "<group>"; };
 		A20000000000000000000003 /* transport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = transport.m; sourceTree = "<group>"; };
 		A20000000000000000000005 /* krw.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw.h; sourceTree = "<group>"; };
+		A200000000000000000000F3 /* f2_carrier.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = f2_carrier.h; sourceTree = "<group>"; };
 		A20000000000000000000006 /* transport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = transport.h; sourceTree = "<group>"; };
 		A20000000000000000000008 /* info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = info.plist; sourceTree = "<group>"; };
 		A20000000000000000000009 /* read_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = read_template.hwx; sourceTree = "<group>"; };
@@ -137,6 +138,8 @@
 		A40000000000000000000005 /* krw */ = {
 			isa = PBXGroup;
 			children = (
+				A200000000000000000000F3 /* f2_carrier.h */,
+
 				A20000000000000000000005 /* krw.h */,
 				A20000000000000000000017 /* krw_internal.h */,
 				A200000000000000000000F2 /* f2_carrier.m */,

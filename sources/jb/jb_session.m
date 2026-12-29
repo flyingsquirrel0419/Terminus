@@ -37,7 +37,7 @@ static BOOL JBIsKernelPointer(uint64_t value)
     if (value == 0) return NO;
     const uint64_t upper = value >> 32;
     return upper == 0xfffffff0ULL ||
-        (upper >= 0xffffffe0ULL && upper <= 0xffffffeeULL);
+        (upper >= 0xffffffd8ULL && upper <= 0xffffffeeULL);
 }
 
 /* Kernel data pointers live in the kernel image or in kernel-managed heap

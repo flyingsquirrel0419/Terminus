@@ -2454,6 +2454,8 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     if ([self isStableSocketCarrierActive]) {
         const uint64_t zero = 0;
         NSError *socketError = nil;
+        [self emit:[NSString stringWithFormat:
+            @"ZERO64 SOCKET route target=%@", Hex64(address)]];
         if (![self socketCarrierWriteAtAddress:address input:&zero
                                         size:sizeof(zero)
                                         error:&socketError]) {
@@ -6006,10 +6008,13 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         return [self fail:@"stable socket write range is invalid"
                          code:92 error:error];
     }
+    [self emit:[NSString stringWithFormat:
+        @"SOCKET WRITE entry target=%@ size=%zu", Hex64(address), size]];
     NSMutableData *baseline = [NSMutableData dataWithLength:size];
     if (!baseline || ![self socketCarrierReadAtAddress:address
                                                output:baseline.mutableBytes
                                                  size:size error:error]) return NO;
+    [self emit:@"SOCKET WRITE baseline read"];
     const uint8_t *source = input;
     size_t attempted = 0;
     NSError *operationError = nil;

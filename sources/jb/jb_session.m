@@ -248,6 +248,12 @@ static int JBFindSelfProc(uint64_t allproc, uint64_t *selfProc,
         }
         if (!JBIsKernelPointer(next)) break;
         if (next == cur) break;
+        /* Heartbeat: the walk is where the heap-corruption crashes land -
+         * log every eighth node so the next log names the node in flight. */
+        if (i % 8 == 0 && i > 0) {
+            JBLog(logger, @"JB SELF walk node=%u cur=0x%016llx pid=%u",
+                i, cur, pid);
+        }
         cur = next;
     }
     return JBFail([NSString stringWithFormat:

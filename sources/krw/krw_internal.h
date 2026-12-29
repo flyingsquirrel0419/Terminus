@@ -41,6 +41,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, readonly) BOOL prefersBulkProof;
 
 - (void)recordAPIEvent:(NSString *)line;
+- (void)setReadRestoreDeferral:(BOOL)deferred;
+- (BOOL)flushDeferredReadRestoreWithError:(NSError **)error;
 - (BOOL)teardownWithError:(NSError **)error;
 - (BOOL)cleanReadAtAddress:(uint64_t)address
                     output:(void *)output

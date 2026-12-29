@@ -17,14 +17,14 @@ NS_ASSUME_NONNULL_BEGIN
 /// returns out+0x80 - C (the target's content).  ~3-5 ms.
 - (BOOL)read64AtAddress:(uint64_t)T
                   value:(uint64_t *)value
-          programLoader:(uint64_t _Nullable (^)(NSData *model, NSString *tag,
+          programLoader:(uint64_t (^)(NSData *model, NSString *tag,
                                                  NSError ** _Nullable error))loader
                   error:(NSError ** _Nullable)error;
 
 /// kwrite64: loads the patched write model for (T, V) and runs the sel0 call.
 - (BOOL)write64AtAddress:(uint64_t)T
                    value:(uint64_t)V
-           programLoader:(uint64_t _Nullable (^)(NSData *model, NSString *tag,
+           programLoader:(uint64_t (^)(NSData *model, NSString *tag,
                                                   NSError ** _Nullable error))loader
                    error:(NSError ** _Nullable)error;
 

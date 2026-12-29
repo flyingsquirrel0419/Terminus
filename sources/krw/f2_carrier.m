@@ -126,7 +126,7 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
 
 - (BOOL)read64AtAddress:(uint64_t)T
                   value:(uint64_t *)value
-          programLoader:(uint64_t _Nullable (^)(NSData *, NSString *,
+          programLoader:(uint64_t (^)(NSData *, NSString *,
                                                  NSError ** _Nullable))loader
                   error:(NSError ** _Nullable)error {
     if (!gF2ReadTemplate || !loader) return NO;
@@ -184,7 +184,7 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
 
 - (BOOL)write64AtAddress:(uint64_t)T
                    value:(uint64_t)V
-           programLoader:(uint64_t _Nullable (^)(NSData *, NSString *,
+           programLoader:(uint64_t (^)(NSData *, NSString *,
                                                   NSError ** _Nullable))loader
                    error:(NSError ** _Nullable)error {
     if (!gF2WriteTemplate || !loader) return NO;

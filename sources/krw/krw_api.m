@@ -234,23 +234,30 @@ int krw_init(krw_log_block_t logger) {
          * transport after the carrier opened - fixed by routing the three
          * write carriers through the socket when it is active. */
         if ([gContext supportsStableSocketCarrier]) {
+            /* The socket carrier is an accelerator, not a requirement: its
+             * probe fails cleanly on an unexpected aperture-table layout,
+             * and the run should continue on the ANE path instead of
+             * failing the whole initialization. */
             NSError *carrierError = nil;
-            if (![gContext openStableSocketCarrierWithError:&carrierError]) {
-                return SetError(KRWStatusVerificationFailed,
-                    carrierError.localizedDescription ?: gContext.lastError);
+            if ([gContext openStableSocketCarrierWithError:&carrierError]) {
+                if (![gContext quiesceTransportWithTimeout:
+                        KRWDeinitQuiesceTimeout error:&carrierError]) {
+                    NSError *closeError = nil;
+                    [gContext closeStableSocketCarrierWithError:&closeError];
+                    [gContext recordAPIEvent:[NSString stringWithFormat:
+                        @"KRW_API SOCKET_CARRIER ane stop failed: %@; socket cleanup: %@",
+                        carrierError.localizedDescription ?: @"unknown",
+                        closeError.localizedDescription ?: @"complete"]];
+                } else {
+                    [gContext markStableSocketCarrierANEStopped];
+                    [gContext recordAPIEvent:
+                        @"KRW_API SOCKET_CARRIER ready ane_stopped=1"];
+                }
+            } else {
+                [gContext recordAPIEvent:[NSString stringWithFormat:
+                    @"KRW_API SOCKET_CARRIER unavailable: %@ - continuing on the ANE path",
+                    carrierError.localizedDescription ?: @"unknown"]];
             }
-            if (![gContext quiesceTransportWithTimeout:
-                    KRWDeinitQuiesceTimeout error:&carrierError]) {
-                NSError *closeError = nil;
-                [gContext closeStableSocketCarrierWithError:&closeError];
-                return SetError(KRWStatusPrimitiveFailed,
-                    [NSString stringWithFormat:@"ANE stop failed: %@; socket cleanup: %@",
-                    carrierError.localizedDescription ?: @"unknown",
-                    closeError.localizedDescription ?: @"complete"]);
-            }
-            [gContext markStableSocketCarrierANEStopped];
-            [gContext recordAPIEvent:
-                @"KRW_API SOCKET_CARRIER ready ane_stopped=1"];
         }
         gLastError = @"";
         [gContext recordAPIEvent:[NSString stringWithFormat:

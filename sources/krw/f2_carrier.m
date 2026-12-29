@@ -18,6 +18,7 @@ typedef mach_port_t io_iterator_t;
 extern kern_return_t IOServiceOpen(io_service_t service, task_t owningTask,
     uint32_t type, io_connect_t *connect);
 extern kern_return_t IOObjectRelease(io_object_t object);
+extern kern_return_t IOServiceClose(io_connect_t connect);
 extern kern_return_t IOConnectCallStructMethod(mach_port_t connection,
     uint32_t selector, const void *input, size_t inputCnt,
     void *output, size_t *outputCnt);
@@ -91,11 +92,84 @@ static const uint64_t kF2VerifyWord = 0x6c7070612e6d6f63ULL;
 static NSMutableData *gF2ReadTemplate;   // 21-op f2leak_tpl_h16
 static NSMutableData *gF2WriteTemplate;  // 23-op leak23_h16
 static io_connect_t gF2Connection = MACH_PORT_NULL;
+// Every live F2 program handle.  A program left mapped when the app dies
+// keeps aned holding a DMA descriptor for a surface that is about to be
+// torn down; the device's next sleep→wake resumes that DMA and faults the
+// kernel physical aperture (the 022346 panic, kernel_task, 28 min after
+// boot, WnR=0 translation fault inside AppleH16ANEInterface).  krw_deinit
+// unloads every handle here before the transport quiesces.
+static NSMutableArray<NSNumber *> *gF2LiveHandles;
+static NSLock *gF2LiveHandlesLock;
+
+static void F2TrackHandle(uint64_t handle) {
+    if (!gF2LiveHandlesLock) {
+        gF2LiveHandlesLock = [NSLock new];
+        gF2LiveHandles = [NSMutableArray new];
+    }
+    [gF2LiveHandlesLock lock];
+    [gF2LiveHandles addObject:@(handle)];
+    [gF2LiveHandlesLock unlock];
+}
+
+static void F2UntrackHandle(uint64_t handle) {
+    if (!gF2LiveHandlesLock) return;
+    [gF2LiveHandlesLock lock];
+    [gF2LiveHandles removeObject:@(handle)];
+    [gF2LiveHandlesLock unlock];
+}
 
 @implementation KRWF2Load
 @end
 
 @implementation KRWF2Carrier
+
+- (void)dealloc {
+    [self unloadAllLivePrograms];
+    [super dealloc];
+}
+
+- (void)unloadAllLivePrograms {
+    if (!gF2LiveHandlesLock || gF2Connection == MACH_PORT_NULL) return;
+    while (YES) {
+        uint64_t handle = 0;
+        [gF2LiveHandlesLock lock];
+        if (gF2LiveHandles.count) {
+            handle = gF2LiveHandles.firstObject.unsignedLongLongValue;
+            [gF2LiveHandles removeObjectAtIndex:0];
+        }
+        [gF2LiveHandlesLock unlock];
+        if (!handle) break;
+        [self unloadProgram:handle];
+    }
+}
+
+/* The ANEDriver sel0 channel also accepts the unload request: selector 0
+ * with the handle is the program-execute call, so unloading goes through
+ * the transport's unloadModel instead when available.  Direct fallback:
+ * close and reopen the user client, which forces the driver to drop every
+ * program instance this task owns. */
+- (void)unloadProgram:(uint64_t)handle {
+    /* ANEDriver user-client type 1 has no per-handle unload selector we
+     * can call without the _ANEModel wrapper; dropping the connection is
+     * the kernel-sanctioned way to release every program this task holds.
+     * It runs at deinit/teardown when no further sel0 is in flight. */
+    io_connect_t old = gF2Connection;
+    gF2Connection = MACH_PORT_NULL;
+    if (old != MACH_PORT_NULL) {
+        IOServiceClose(old);
+        io_service_t svc = IOServiceGetMatchingService(
+            kIOMainPortDefault, IOServiceMatching("ANEDriver"));
+        if (svc) {
+            kern_return_t kr = IOServiceOpen(svc, mach_task_self(), 1,
+                                             &gF2Connection);
+            IOObjectRelease(svc);
+            if (kr != KERN_SUCCESS) gF2Connection = MACH_PORT_NULL;
+        }
+    }
+    [gF2LiveHandlesLock lock];
+    [gF2LiveHandles removeAllObjects];
+    [gF2LiveHandlesLock unlock];
+}
 
 - (NSURL *)templateURL:(NSString *)name {
     NSString *path = [NSBundle.mainBundle pathForResource:name ofType:nil];
@@ -184,8 +258,10 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
             (unsigned long long)++gF2LoadSequence];
         KRWF2Load *load = loader(gF2ReadTemplate, tag, error);
         if (!load.programHandle) return NO;
+        F2TrackHandle(load.programHandle);
         uint64_t outc = [self sel0:load.programHandle];
         if (load.unload) load.unload();
+        F2UntrackHandle(load.programHandle);
         if (!outc) {
             if (error) *error = [NSError errorWithDomain:@"KRWF2Carrier"
                 code:5 userInfo:@{NSLocalizedDescriptionKey:
@@ -244,8 +320,10 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
             (unsigned long long)++gF2LoadSequence];
         KRWF2Load *vload = loader(gF2ReadTemplate, vtag, error);
         if (vload.programHandle) {
+            F2TrackHandle(vload.programHandle);
             uint64_t vout = [self sel0:vload.programHandle];
             if (vload.unload) vload.unload();
+            F2UntrackHandle(vload.programHandle);
             uint64_t vword = vout ? vout - gF2CalibratedC : 0;
             fprintf(stderr,
                 "F2 VERIFY static=%016llx word=%016llx expected=%016llx %s\n",
@@ -283,10 +361,12 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
         (unsigned long long)++gF2LoadSequence];
     KRWF2Load *load = loader(gF2ReadTemplate, tag, error);
     if (!load.programHandle) return NO;
+    F2TrackHandle(load.programHandle);
     uint64_t out80 = [self sel0:load.programHandle];
     /* lara-f2's lifetime: sel0 first, unload after - the scheduled unload
      * must not recycle the program (and its result buffer) before sel0. */
     if (load.unload) load.unload();
+    F2UntrackHandle(load.programHandle);
     if (!out80) {
         if (error) *error = [NSError errorWithDomain:@"KRWF2Carrier" code:3
             userInfo:@{NSLocalizedDescriptionKey:
@@ -332,10 +412,12 @@ static io_connect_t gF2Connection = MACH_PORT_NULL;
         (unsigned long long)++gF2LoadSequence];
     KRWF2Load *load = loader(gF2WriteTemplate, tag, error);
     if (!load.programHandle) return NO;
+    F2TrackHandle(load.programHandle);
     /* The write executes during the model load (the 23-op program's DMA
      * performs the store) - lara-f2's kwrite64 unloads immediately after
      * the load with no sel0 call. */
     if (load.unload) load.unload();
+    F2UntrackHandle(load.programHandle);
     return YES;
 }
 

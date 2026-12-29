@@ -26,6 +26,12 @@ static const uint64_t KRWF2VerifyStaticVA = 0xfffffff00745b561ULL; // "com.apple
 /// templates or the ANEDriver user client are unavailable.
 - (BOOL)prepareWithError:(NSError ** _Nullable)error;
 
+/// Unloads every live F2 program (drops the ANEDriver user client, which
+/// releases all program instances this task owns).  Run at deinit: a
+/// program left mapped when the app dies keeps aned holding a DMA
+/// descriptor for a dying surface, and the next sleep→wake faults.
+- (void)unloadAllLivePrograms;
+
 /// kread64: loads the patched read model for T, runs the sel0 call, and
 /// returns out+0x80 - C (the target's content).  ~3-5 ms.  headerVA is the
 /// runtime address of the kernel fileset mach-o header; its first qword

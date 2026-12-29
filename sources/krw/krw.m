@@ -7073,6 +7073,12 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         ![self endBulkReadSessionWithError:error]) return NO;
     if (_socketCarrierActive &&
         ![self closeStableSocketCarrierWithError:error]) return NO;
+    /* Release every live F2 program BEFORE the transport quiesces: a
+     * program left mapped when the app dies keeps aned holding a DMA
+     * descriptor for a surface that is about to be torn down, and the
+     * device's next sleep→wake resumes that DMA and faults the kernel
+     * physical aperture (the 022346 panic). */
+    [_f2Carrier unloadAllLivePrograms];
     [self emit:@"KRW DEINIT PASS relay_restored=1"];
     return YES;
 }

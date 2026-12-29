@@ -965,13 +965,20 @@ int jb_rootify_self(jb_log_block_t logger)
     } else {
         JBLog(logger, @"JB BULK session unavailable, falling back to sealed reads");
     }
+    /* The pid-hash walk stays gated: its relay windows over the kernel's
+     * own pid-hash state collide with the maintenance refresh regardless
+     * of the freeze strategy (the 082401/084432/131330 panics).  The
+     * allproc path never touches that state. */
     uint64_t pidHashRoot = 0;
-    status = JBFindSelfViaPidHash(info.kernelSlide, &selfProc,
-                                  &pidHashRoot, logger);
+    if (getenv("TERMINUS_RUN_PIDHASH") != NULL) {
+        status = JBFindSelfViaPidHash(info.kernelSlide, &selfProc,
+                                      &pidHashRoot, logger);
+    } else {
+        status = JBFail(@"pid-hash walk disabled (TERMINUS_RUN_PIDHASH)");
+    }
     if (status == KRWStatusOK) {
         kernProc = pidHashRoot;
     } else {
-        JBLog(logger, @"JB PIDHASH unavailable, falling back to allproc");
         status = JBResolveAllProc(info.kernelSlide, &allproc, logger);
         if (status == KRWStatusOK) {
             status = JBFindRootCredSource(allproc, &kernProc, logger);

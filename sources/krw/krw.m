@@ -5577,13 +5577,15 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             if (failure) break;
             pagePhysical = leaf & tableMask;
             if (!mapPhysical(pagePhysical, &pageAlias)) break;
-            uint64_t observed = 0;
-            if (!readWord(pageAlias + 0x300, &observed,
-                          @"shared-page marker") ||
-                observed != originalMarker) {
-                failure = failure ?: @"shared-page alias marker did not match";
-                break;
-            }
+            /* The alias was derived from the validated PAPT entry; the
+             * marker round-trip happens through the forged receive queue
+             * after it is installed.  Do NOT read the alias through the
+             * relay here: a statistics window parked over an aperture
+             * address faults the kernel when the stats path writes through
+             * it (run41). */
+            [self emit:[NSString stringWithFormat:
+                @"SOCKET PAPT alias derived page=%@ alias=%@",
+                Hex64(pagePhysical), Hex64(pageAlias)]];
 
             uint64_t fileTable = 0, fileproc = 0, fileglob = 0;
             uint64_t slot = 0;

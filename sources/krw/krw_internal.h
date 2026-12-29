@@ -69,6 +69,7 @@ NS_ASSUME_NONNULL_BEGIN
                                error:(NSError **)error;
 - (BOOL)runBulkProbeWithError:(NSError **)error;
 - (BOOL)supportsStableSocketCarrier;
+- (BOOL)isF2PureMode;
 - (BOOL)isStableSocketCarrierActive;
 - (BOOL)openStableSocketCarrierWithError:(NSError **)error;
 - (void)markStableSocketCarrierANEStopped;

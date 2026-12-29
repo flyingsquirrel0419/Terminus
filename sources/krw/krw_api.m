@@ -233,7 +233,8 @@ int krw_init(krw_log_block_t logger) {
          * The runs 17-19 crashes were the ANE ops touching the quiesced
          * transport after the carrier opened - fixed by routing the three
          * write carriers through the socket when it is active. */
-        if ([gContext supportsStableSocketCarrier]) {
+        if ([gContext supportsStableSocketCarrier] &&
+            ![gContext isF2PureMode]) {
             /* The socket carrier is an accelerator, not a requirement: its
              * probe fails cleanly on an unexpected aperture-table layout,
              * and the run should continue on the ANE path instead of
@@ -413,6 +414,14 @@ int krw_kread_bulk_session_begin(void) {
             return SetError(KRWStatusNotReady,
                 @"bulk session requested before KRW initialization");
         }
+        if ([gContext isF2PureMode]) {
+            /* Pure mode needs no statistics-cache session: every read is a
+             * self-contained F2 ANE op.  Opening the bulk session would
+             * freeze relay records the F2 path never uses. */
+            [gContext recordAPIEvent:
+                @"KRW_API bulk_session_begin skipped route=f2-pure"];
+            return KRWStatusOK;
+        }
         if ([gContext isStableSocketCarrierActive]) {
             return SetError(KRWStatusInvalidArgument,
                 @"bulk ANE session is unavailable after socket carrier setup");
@@ -443,6 +452,11 @@ int krw_kread_bulk_session_end(void) {
         if (!gContext) {
             return SetError(KRWStatusNotReady,
                 @"bulk cleanup requested without a context");
+        }
+        if ([gContext isF2PureMode]) {
+            [gContext recordAPIEvent:
+                @"KRW_API bulk_session_end skipped route=f2-pure"];
+            return KRWStatusOK;
         }
         NSError *error = nil;
         if (![gContext endBulkReadSessionWithError:&error]) {
@@ -732,7 +746,8 @@ int krw_run_bulk_probe(void) {
             return SetError(KRWStatusNotReady,
                 @"bulk probe requested before init");
         }
-        if ([gContext supportsStableSocketCarrier]) {
+        if ([gContext supportsStableSocketCarrier] &&
+            ![gContext isF2PureMode]) {
             return SetError(KRWStatusInvalidArgument,
                 @"bulk ANE probe is unavailable after socket carrier setup");
         }

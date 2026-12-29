@@ -610,6 +610,19 @@ static BOOL KRWDirectLoadClonedModel(
             if (error) *error = directoryError;
             return NO;
         }
+        /* Clean the stale model files: every load writes a per-load .hwx
+         * and the unload deletes it, but a crashed or exhausted session
+         * leaves them behind - thousands accumulate across runs. */
+        NSError *cleanError = nil;
+        NSArray *stale = [[NSFileManager defaultManager]
+            contentsOfDirectoryAtURL:_modelDirectory
+            includingPropertiesForKeys:nil options:0 error:&cleanError];
+        for (NSURL *file in stale) {
+            if ([[file pathExtension] isEqualToString:@"hwx"]) {
+                [[NSFileManager defaultManager] removeItemAtURL:file
+                                                          error:nil];
+            }
+        }
         _heldObjects = [NSMutableArray array];
         [_heldObjects addObject:_client];
         _cleanupQueue = dispatch_queue_create(

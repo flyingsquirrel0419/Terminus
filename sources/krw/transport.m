@@ -1133,10 +1133,14 @@ static BOOL KRWDirectLoadClonedModel(
             NSString *safeTag = [[tag componentsSeparatedByCharactersInSet:
                 [NSCharacterSet alphanumericCharacterSet].invertedSet]
                 componentsJoinedByString:@"-"];
-            NSString *uuid = NSUUID.UUID.UUIDString;
+            /* Reuse one path and key per tag: aned caches compiled programs
+             * keyed on the path+key, and unique keys accumulate ~2 MB of
+             * compiled artifacts per load in the system data (runs 43+ grew
+             * the system data from 20 GB to 40 GB).  The ops are serialized
+             * by the admission lock, so a fixed per-tag path is collision-
+             * free; aned replaces the cached program on reuse. */
             NSString *filename = [NSString stringWithFormat:
-                @"%04lu-%@-%@.hwx", (unsigned long)++_sequence,
-                safeTag, uuid];
+                @"%04lu-%@.hwx", (unsigned long)++_sequence, safeTag];
             NSURL *url = [_modelDirectory
                 URLByAppendingPathComponent:filename];
             NSError *writeError = nil;
@@ -1145,7 +1149,7 @@ static BOOL KRWDirectLoadClonedModel(
                 return nil;
             }
 
-            NSString *key = [NSString stringWithFormat:@"krw-%@", uuid];
+            NSString *key = [NSString stringWithFormat:@"krw-%@", safeTag];
             id model = ((id (*)(id, SEL, id, id))objc_msgSend)(
                 (id)_modelClass, _modelSelector, url, key);
             if (!model || ![model respondsToSelector:_handleSelector]) {

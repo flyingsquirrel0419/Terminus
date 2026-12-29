@@ -87,6 +87,9 @@ static NSMutableData *gF2ReadTemplate;   // 21-op f2leak_tpl_h16
 static NSMutableData *gF2WriteTemplate;  // 23-op leak23_h16
 static io_connect_t gF2Connection = MACH_PORT_NULL;
 
+@implementation KRWF2Load
+@end
+
 @implementation KRWF2Carrier
 
 - (NSURL *)templateURL:(NSString *)name {

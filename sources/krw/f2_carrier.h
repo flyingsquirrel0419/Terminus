@@ -7,6 +7,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// Static VA of a kernel string with known content; the calibration's
+/// second known-address read verifies the derived C against it.
+static const uint64_t KRWF2VerifyStaticVA = 0xfffffff00745b561ULL; // "com.apple.private.ane.bonded.allow"
+
 /// A loaded F2 program: the sel0 target handle plus the unload block that
 /// must run AFTER sel0 (lara-f2's load → sel0 → unload lifetime).  Calling
 /// unload before sel0 recycles the program's result buffer and returns

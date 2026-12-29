@@ -213,16 +213,16 @@ static int JBFindSelfProc(uint64_t allproc, uint64_t *selfProc,
         uint32_t pid = UINT32_MAX;
         uint64_t next = 0;
         if (useBulk) {
-            /* One 0x68-byte batched read covers le_next (+0) and p_pid
-             * (+0x60): the deferred restore makes the 14-qword batch cost
-             * one restore instead of fourteen. */
-            uint8_t node[0x68];
-            memset(node, 0, sizeof node);
-            status = krw_kreadbuf(cur, node, sizeof node);
+            /* Two single-qword reads (le_next at +0, p_pid at +0x60) with
+             * ONE deferred restore across both: a 0x68-byte batch would
+             * retarget 7 windows (2 loads each) for data we discard - the
+             * two targeted reads cost 4 retarget loads total. */
+            uint64_t raw = 0;
+            status = krw_kreadbuf(cur, &raw, sizeof raw);
             if (status != KRWStatusOK) return status;
-            memcpy(&next, node + o->proc_list_next, sizeof next);
-            next = JBCanonicalize39(next);
-            memcpy(&pid, node + o->proc_pid, sizeof pid);
+            next = JBCanonicalize39(raw);
+            status = krw_kreadbuf(cur + o->proc_pid, &pid, sizeof pid);
+            if (status != KRWStatusOK) return status;
         } else {
             status = JBRead32(cur + o->proc_pid, &pid, logger,
                               @"proc.p_pid");

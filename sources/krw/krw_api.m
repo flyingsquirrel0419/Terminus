@@ -226,15 +226,14 @@ int krw_init(krw_log_block_t logger) {
             }
             [gContext recordAPIEvent:@"KRW_API BULK_PROBE PASS"];
         }
-        /* The socket carrier stays opt-in: its PAPT probe writes markers
-         * through aperture aliases mid-initialization, and every boot that
-         * opened it here died in the scratch setup's next ANE ops (runs
-         * 17-19: mid-write death with no crash report - corrupted memory,
-         * not a clean fault).  The ANE path on a fresh boot completes the
-         * walk within its ~450-load budget via the batched reads. */
-        if ([NSProcessInfo.processInfo.arguments
-                containsObject:@"--socket-carrier"] &&
-            [gContext supportsStableSocketCarrier]) {
+        /* The socket carrier is the only read path that never parks a
+         * statistics window over kernel state: its forged-socket reads
+         * involve no host_statistics64 record at all, so the live-path
+         * writes that corrupted allproc (223915, 135959) cannot happen.
+         * The runs 17-19 crashes were the ANE ops touching the quiesced
+         * transport after the carrier opened - fixed by routing the three
+         * write carriers through the socket when it is active. */
+        if ([gContext supportsStableSocketCarrier]) {
             NSError *carrierError = nil;
             if (![gContext openStableSocketCarrierWithError:&carrierError]) {
                 return SetError(KRWStatusVerificationFailed,

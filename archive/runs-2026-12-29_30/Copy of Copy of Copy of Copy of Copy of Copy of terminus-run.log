@@ -1,0 +1,1471 @@
+
+== 1/3  Initialize ==
+Resolving KASLR and preparing the kernel primitive.
+SESSION_START id=854EA321-D3DA-40CB-BC59-FD69754D22A2
+TARGET iphone16,1-24B119
+HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+HWX_LAYOUT zero maps=0x5608/0x573c
+templates verified (read/write_max/write_exact/zero64) hwx_subtype=7
+KASLR CACHE MISS
+KASLR KERNELCACHE using bundled exact-build image path=/private/var/mobile/Containers/Data/Application/2D93313A-EFC3-41C7-BB49-ADA3B5E863E6/Documents/Applications/com.0xjohnny.Terminus.app/kernelcache.iphone16,1-24B119
+KASLR DISCLOSURE starting (profile=iphone16,1-24B119, timeout=60s)
+KASLR DISCLOSURE [*] iOS 27.2 (24B119), uid 501
+KASLR DISCLOSURE [*] kernelcache /private/var/mobile/Containers/Data/Application/2D93313A-EFC3-41C7-BB49-ADA3B5E863E6/Documents/Applications/com.0xjohnny.Terminus.app/kernelcache.iphone16,1-24B119
+KASLR DISCLOSURE com.apple.kernel 29139CC0-1A55-3330-9645-DBAF7CA7E2D4 (kern.uuid), 818164 candidate return addresses
+KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/2D93313A-EFC3-41C7-BB49-ADA3B5E863E6/Documents/Data/Application/06C43C93-6FD3-49ED-BB99-E59A005FECF7/Documents/lzfse_short_block.805: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+KASLR DISCLOSURE [*] tick source: getloadavg
+KASLR DISCLOSURE [*] memory: 7681 MB RAM, 6115 MB available to this app before jetsam
+KASLR DISCLOSURE [*] groom: 1.91s: 800 stacks parked for 9 ms, 5728 MB held
+KASLR DISCLOSURE 2.0s  5494 reads  20135 pages  26 with a frame chain  best 0x3f940000, 31 votes to 8  (0 ticks, 1 parks)
+KASLR DISCLOSURE [+] KASLR slide          0x3f940000
+KASLR DISCLOSURE kernel load address  0xfffffff04694c000 (com.apple.kernel)
+KASLR DISCLOSURE result=0 total_ms=2374 reason=slide recovered
+KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/2D93313A-EFC3-41C7-BB49-ADA3B5E863E6/Documents/Data/Application/06C43C93-6FD3-49ED-BB99-E59A005FECF7/Documents/krw-slide-cache.plist
+KASLR RESOLVED slide=0x000000003f940000 base=0xfffffff04694c000; continuing into KRW setup
+KRW POINTERS static=0xfffffff00700c000 slide=0x000000003f940000 base=0xfffffff04694c000 top=0xfffffff04ae78000 trace_ring=0xfffffff04ae33130 scratch=0xfffffff04ae75000
+EXACT_SCRATCH PLAN base=0xfffffff04ae75000 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 vector=0xfffffff04ae77748 start=0 writes=82 end=0xfffffff04ae77fe8
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=97
+EXACT_SCRATCH TRACE_RESET counter=0xfffffff04ae4b130 start=0 skipped=0
+zero64 begin target=0xfffffff04ae77dd0
+zero64 issued target=0xfffffff04ae77dd0 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77dd0 value=0xfffffff04ae77e10
+write64_max issued target=0xfffffff04ae77dd0 value=0xfffffff04ae77e10 transport=post-store-reject elapsed_ms=5
+bootstrap_write64 composed disposable=0xfffffff04ae77dd0 value=0xfffffff04ae77e10
+zero64 begin target=0xfffffff04ae77dd8
+zero64 issued target=0xfffffff04ae77dd8 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77dd8 value=0xfffffff04ae77e58
+write64_max issued target=0xfffffff04ae77dd8 value=0xfffffff04ae77e58 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae77dd8 value=0xfffffff04ae77e58
+zero64 begin target=0xfffffff04ae77de0
+zero64 issued target=0xfffffff04ae77de0 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77de0 value=0xfffffff04ae77e60
+write64_max issued target=0xfffffff04ae77de0 value=0xfffffff04ae77e60 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77de0 value=0xfffffff04ae77e60
+zero64 begin target=0xfffffff04ae77d48
+zero64 issued target=0xfffffff04ae77d48 transport=post-store-reject elapsed_ms=2
+EXACT_SCRATCH PROGRESS phase=root-context current=4 total=82 pointer=0xfffffff04ae77d48 value=0x0000000000000000 field_ms=3 elapsed_ms=130
+zero64 begin target=0xfffffff04ae77e08
+zero64 issued target=0xfffffff04ae77e08 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77e08 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77e08 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae77e08 value=0x0000000000000001
+zero64 begin target=0xfffffff04ae77e10
+zero64 issued target=0xfffffff04ae77e10 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77e10 value=0xfffffff04ae75700
+write64_max issued target=0xfffffff04ae77e10 value=0xfffffff04ae75700 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae77e10 value=0xfffffff04ae75700
+zero64 begin target=0xfffffff04ae75700
+zero64 issued target=0xfffffff04ae75700 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae75700 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae75700 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae75700 value=0x0000000000000001
+zero64 begin target=0xfffffff04ae75708
+zero64 issued target=0xfffffff04ae75708 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77e18
+zero64 issued target=0xfffffff04ae77e18 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77e18 value=0xfffffff04ae75710
+write64_max issued target=0xfffffff04ae77e18 value=0xfffffff04ae75710 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff04ae77e18 value=0xfffffff04ae75710
+zero64 begin target=0xfffffff04ae75710
+zero64 issued target=0xfffffff04ae75710 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae75710 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae75710 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae75710 value=0x0000000000000001
+zero64 begin target=0xfffffff04ae75718
+zero64 issued target=0xfffffff04ae75718 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77e20
+zero64 issued target=0xfffffff04ae77e20 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77e20 value=0xfffffff04ae75720
+write64_max issued target=0xfffffff04ae77e20 value=0xfffffff04ae75720 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77e20 value=0xfffffff04ae75720
+zero64 begin target=0xfffffff04ae75720
+zero64 issued target=0xfffffff04ae75720 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae75720 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae75720 value=0x0000000000000001 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae75720 value=0x0000000000000001
+zero64 begin target=0xfffffff04ae75728
+zero64 issued target=0xfffffff04ae75728 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77e28
+zero64 issued target=0xfffffff04ae77e28 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77e28 value=0xfffffff04ae75730
+write64_max issued target=0xfffffff04ae77e28 value=0xfffffff04ae75730 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77e28 value=0xfffffff04ae75730
+zero64 begin target=0xfffffff04ae75730
+zero64 issued target=0xfffffff04ae75730 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae75730 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae75730 value=0x0000000000000001 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae75730 value=0x0000000000000001
+zero64 begin target=0xfffffff04ae75738
+zero64 issued target=0xfffffff04ae75738 transport=post-store-reject elapsed_ms=3
+EXACT_SCRATCH PROGRESS phase=state-vector current=17 total=82 pointer=0xfffffff04ae75738 value=0x0000000000000000 field_ms=3 elapsed_ms=281
+zero64 begin target=0xfffffff04ae77e30
+zero64 issued target=0xfffffff04ae77e30 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77e30 value=0xfffffff04ae75740
+write64_max issued target=0xfffffff04ae77e30 value=0xfffffff04ae75740 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae77e30 value=0xfffffff04ae75740
+zero64 begin target=0xfffffff04ae75740
+zero64 issued target=0xfffffff04ae75740 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae75740 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae75740 value=0x0000000000000001 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff04ae75740 value=0x0000000000000001
+zero64 begin target=0xfffffff04ae75748
+zero64 issued target=0xfffffff04ae75748 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff04ae77e38
+zero64 issued target=0xfffffff04ae77e38 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77e38 value=0xfffffff04ae75750
+write64_max issued target=0xfffffff04ae77e38 value=0xfffffff04ae75750 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77e38 value=0xfffffff04ae75750
+zero64 begin target=0xfffffff04ae75750
+zero64 issued target=0xfffffff04ae75750 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae75750 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae75750 value=0x0000000000000001 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae75750 value=0x0000000000000001
+zero64 begin target=0xfffffff04ae75758
+zero64 issued target=0xfffffff04ae75758 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77e40
+zero64 issued target=0xfffffff04ae77e40 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77e40 value=0xfffffff04ae75760
+write64_max issued target=0xfffffff04ae77e40 value=0xfffffff04ae75760 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae77e40 value=0xfffffff04ae75760
+zero64 begin target=0xfffffff04ae75760
+zero64 issued target=0xfffffff04ae75760 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae75760 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae75760 value=0x0000000000000001 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff04ae75760 value=0x0000000000000001
+zero64 begin target=0xfffffff04ae75768
+zero64 issued target=0xfffffff04ae75768 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77e48
+zero64 issued target=0xfffffff04ae77e48 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77e48 value=0xfffffff04ae75770
+write64_max issued target=0xfffffff04ae77e48 value=0xfffffff04ae75770 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77e48 value=0xfffffff04ae75770
+zero64 begin target=0xfffffff04ae75770
+zero64 issued target=0xfffffff04ae75770 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae75770 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae75770 value=0x0000000000000001 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae75770 value=0x0000000000000001
+zero64 begin target=0xfffffff04ae75778
+zero64 issued target=0xfffffff04ae75778 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77e50
+zero64 issued target=0xfffffff04ae77e50 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77e50 value=0xfffffff04ae75780
+write64_max issued target=0xfffffff04ae77e50 value=0xfffffff04ae75780 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae77e50 value=0xfffffff04ae75780
+zero64 begin target=0xfffffff04ae75780
+zero64 issued target=0xfffffff04ae75780 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae75780 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae75780 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae75780 value=0x0000000000000001
+zero64 begin target=0xfffffff04ae75788
+zero64 issued target=0xfffffff04ae75788 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77b38
+zero64 issued target=0xfffffff04ae77b38 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77b78
+zero64 issued target=0xfffffff04ae77b78 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77b78 value=0xfffffff04ae77980
+write64_max issued target=0xfffffff04ae77b78 value=0xfffffff04ae77980 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77b78 value=0xfffffff04ae77980
+zero64 begin target=0xfffffff04ae77b88
+zero64 issued target=0xfffffff04ae77b88 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77b88 value=0xfffffff04ae77f58
+write64_max issued target=0xfffffff04ae77b88 value=0xfffffff04ae77f58 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77b88 value=0xfffffff04ae77f58
+EXACT_SCRATCH PROGRESS phase=procedure-graph current=35 total=82 pointer=0xfffffff04ae77b88 value=0xfffffff04ae77f58 field_ms=8 elapsed_ms=452
+zero64 begin target=0xfffffff04ae77b90
+zero64 issued target=0xfffffff04ae77b90 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77b90 value=0xfffffff04ae77f70
+write64_max issued target=0xfffffff04ae77b90 value=0xfffffff04ae77f70 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae77b90 value=0xfffffff04ae77f70
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77be0
+zero64 issued target=0xfffffff04ae77be0 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77be8
+zero64 issued target=0xfffffff04ae77be8 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77bf0
+zero64 issued target=0xfffffff04ae77bf0 transport=post-store-reject elapsed_ms=2
+EXACT_SCRATCH PROGRESS phase=destination current=40 total=82 pointer=0xfffffff04ae77bf0 value=0x0000000000000000 field_ms=3 elapsed_ms=492
+zero64 begin target=0xfffffff04ae77bf8
+zero64 issued target=0xfffffff04ae77bf8 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77c38
+zero64 issued target=0xfffffff04ae77c38 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77c38 value=0xfffffff04ae77748
+write64_max issued target=0xfffffff04ae77c38 value=0xfffffff04ae77748 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77c38 value=0xfffffff04ae77748
+zero64 begin target=0xfffffff04ae77c40
+zero64 issued target=0xfffffff04ae77c40 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77c40 value=0xfffffff04ae77750
+write64_max issued target=0xfffffff04ae77c40 value=0xfffffff04ae77750 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77c40 value=0xfffffff04ae77750
+zero64 begin target=0xfffffff04ae77c68
+zero64 issued target=0xfffffff04ae77c68 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77c68 value=0xfffffff04ae77ef8
+write64_max issued target=0xfffffff04ae77c68 value=0xfffffff04ae77ef8 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77c68 value=0xfffffff04ae77ef8
+EXACT_SCRATCH PROGRESS phase=metadata current=44 total=82 pointer=0xfffffff04ae77c68 value=0xfffffff04ae77ef8 field_ms=7 elapsed_ms=535
+zero64 begin target=0xfffffff04ae77c70
+zero64 issued target=0xfffffff04ae77c70 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77c70 value=0xfffffff04ae77f00
+write64_max issued target=0xfffffff04ae77c70 value=0xfffffff04ae77f00 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77c70 value=0xfffffff04ae77f00
+zero64 begin target=0xfffffff04ae77c80
+zero64 issued target=0xfffffff04ae77c80 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77c88
+zero64 issued target=0xfffffff04ae77c88 transport=post-store-reject elapsed_ms=2
+EXACT_SCRATCH PROGRESS phase=helper-records current=47 total=82 pointer=0xfffffff04ae77c88 value=0x0000000000000000 field_ms=3 elapsed_ms=565
+zero64 begin target=0xfffffff04ae77d28
+zero64 issued target=0xfffffff04ae77d28 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77748
+zero64 issued target=0xfffffff04ae77748 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77748 value=0xfffffff04ae77e80
+write64_max issued target=0xfffffff04ae77748 value=0xfffffff04ae77e80 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77748 value=0xfffffff04ae77e80
+zero64 begin target=0xfffffff04ae77eb0
+zero64 issued target=0xfffffff04ae77eb0 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77eb0 value=0x0000000000020000
+write64_max issued target=0xfffffff04ae77eb0 value=0x0000000000020000 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77eb0 value=0x0000000000020000
+zero64 begin target=0xfffffff04ae77eb8
+zero64 issued target=0xfffffff04ae77eb8 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77ec8
+zero64 issued target=0xfffffff04ae77ec8 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77ee0
+zero64 issued target=0xfffffff04ae77ee0 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77ef8
+zero64 issued target=0xfffffff04ae77ef8 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77ef8 value=0xfffffff04ae77f00
+write64_max issued target=0xfffffff04ae77ef8 value=0xfffffff04ae77f00 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae77ef8 value=0xfffffff04ae77f00
+zero64 begin target=0xfffffff04ae77f08
+zero64 issued target=0xfffffff04ae77f08 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77f48
+zero64 issued target=0xfffffff04ae77f48 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77f50
+zero64 issued target=0xfffffff04ae77f50 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77f58
+zero64 issued target=0xfffffff04ae77f58 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77f60
+zero64 issued target=0xfffffff04ae77f60 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77f68
+zero64 issued target=0xfffffff04ae77f68 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77988
+zero64 issued target=0xfffffff04ae77988 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77988 value=0xfffffff04ae77a00
+write64_max issued target=0xfffffff04ae77988 value=0xfffffff04ae77a00 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77988 value=0xfffffff04ae77a00
+zero64 begin target=0xfffffff04ae77998
+zero64 issued target=0xfffffff04ae77998 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77998 value=0xfffffff04ae77a00
+write64_max issued target=0xfffffff04ae77998 value=0xfffffff04ae77a00 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff04ae77998 value=0xfffffff04ae77a00
+zero64 begin target=0xfffffff04ae779a0
+zero64 issued target=0xfffffff04ae779a0 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae779a8
+zero64 issued target=0xfffffff04ae779a8 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff04ae779b0
+zero64 issued target=0xfffffff04ae779b0 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae779b8
+zero64 issued target=0xfffffff04ae779b8 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae779c0
+zero64 issued target=0xfffffff04ae779c0 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae779c8
+zero64 issued target=0xfffffff04ae779c8 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae779c8 value=0x000000003f800000
+write64_max issued target=0xfffffff04ae779c8 value=0x000000003f800000 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae779c8 value=0x000000003f800000
+zero64 begin target=0xfffffff04ae77750
+zero64 issued target=0xfffffff04ae77750 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77750 value=0xfffffff04ae77e80
+write64_max issued target=0xfffffff04ae77750 value=0xfffffff04ae77e80 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77750 value=0xfffffff04ae77e80
+zero64 begin target=0xfffffff04ae77880
+zero64 issued target=0xfffffff04ae77880 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff04ae77880 value=0xfffffff04ae778a0
+write64_max issued target=0xfffffff04ae77880 value=0xfffffff04ae778a0 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77880 value=0xfffffff04ae778a0
+zero64 begin target=0xfffffff04ae77888
+zero64 issued target=0xfffffff04ae77888 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77888 value=0xfffffff04ae778a0
+write64_max issued target=0xfffffff04ae77888 value=0xfffffff04ae778a0 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae77888 value=0xfffffff04ae778a0
+zero64 begin target=0xfffffff04ae77c98
+zero64 issued target=0xfffffff04ae77c98 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77c98 value=0xfffffff04ae77880
+write64_max issued target=0xfffffff04ae77c98 value=0xfffffff04ae77880 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae77c98 value=0xfffffff04ae77880
+zero64 begin target=0xfffffff04ae77ca0
+zero64 issued target=0xfffffff04ae77ca0 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77ca0 value=0xfffffff04ae77890
+write64_max issued target=0xfffffff04ae77ca0 value=0xfffffff04ae77890 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77ca0 value=0xfffffff04ae77890
+zero64 begin target=0xfffffff04ae778d0
+zero64 issued target=0xfffffff04ae778d0 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae778d0 value=0x0000000000020000
+write64_max issued target=0xfffffff04ae778d0 value=0x0000000000020000 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae778d0 value=0x0000000000020000
+zero64 begin target=0xfffffff04ae778d8
+zero64 issued target=0xfffffff04ae778d8 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae778e8
+zero64 issued target=0xfffffff04ae778e8 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae778e8 value=0xfffffff04ae77920
+write64_max issued target=0xfffffff04ae778e8 value=0xfffffff04ae77920 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff04ae778e8 value=0xfffffff04ae77920
+zero64 begin target=0xfffffff04ae77900
+zero64 issued target=0xfffffff04ae77900 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77928
+zero64 issued target=0xfffffff04ae77928 transport=post-store-reject elapsed_ms=2
+write64_max begin target=0xfffffff04ae77928 value=0x000000000000000a
+write64_max issued target=0xfffffff04ae77928 value=0x000000000000000a transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77928 value=0x000000000000000a
+zero64 begin target=0xfffffff04ae77968
+zero64 issued target=0xfffffff04ae77968 transport=post-store-reject elapsed_ms=2
+zero64 begin target=0xfffffff04ae77970
+zero64 issued target=0xfffffff04ae77970 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff04ae77d58
+zero64 issued target=0xfffffff04ae77d58 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff04ae77d58 value=0x0000000000040000
+write64_max issued target=0xfffffff04ae77d58 value=0x0000000000040000 transport=post-store-reject elapsed_ms=2
+bootstrap_write64 composed disposable=0xfffffff04ae77d58 value=0x0000000000040000
+EXACT_SCRATCH PROGRESS phase=bind-and-log current=82 total=82 pointer=0xfffffff04ae77d58 value=0x0000000000040000 field_ms=8 elapsed_ms=841
+EXACT_SCRATCH READY context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 writes=82 end=0xfffffff04ae77fe8 elapsed_ms=854
+KASLR PASS slide=0x000000003f940000 base=0xfffffff04694c000 scratch=0xfffffff04ae75000 qos=21 exact_store=ready fixed_copyout_relay=ready
+KRW_API INIT ready slide=0x000000003f940000 base=0xfffffff04694c000 capabilities=0xfef elapsed_ms=3416
+
+== 2/3  skipped ==
+
+== PASS ==
+Conformance skipped; proceeding to root patch.
+Kernel base: 0xfffffff04694c000
+Kernel slide: 0x3f940000
+Capabilities: 0xfef
+
+== 3/3  Root patch ==
+Patching this process only: allproc walk, root credentials, code-sign enforcement bits. Reads validate every address before any write.
+JB BEGIN slide=0x000000003f940000
+JB PRE getuid=501 getpid=805
+write64_max begin target=0xfffffff04ac68118 value=0xffffffffffffffff
+write64_max issued target=0xfffffff04ac68118 value=0xffffffffffffffff transport=post-store-reject elapsed_ms=24
+write64_max begin target=0xfffffff04ac68120 value=0x0000000000000100
+write64_max issued target=0xfffffff04ac68120 value=0x0000000000000100 transport=post-store-reject elapsed_ms=23
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=31
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04ac68130 value=0xfffffff04ac681f8 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=25
+write64_max begin target=0xfffffff04ae77e00 value=0xfffffff04ac681f8
+write64_max issued target=0xfffffff04ae77e00 value=0xfffffff04ac681f8 transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77e00 value=0xfffffff04ac681f8
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0xfffffff04ac681f8 field_ms=84 elapsed_ms=137
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=23
+write64_max begin target=0xfffffff04ae77ef0 value=0xfffffff04ac681f8
+write64_max issued target=0xfffffff04ae77ef0 value=0xfffffff04ac681f8 transport=post-store-reject elapsed_ms=29
+bootstrap_write64 composed disposable=0xfffffff04ae77ef0 value=0xfffffff04ac681f8
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0xfffffff04ac681f8 field_ms=85 elapsed_ms=231
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=38
+write64_max begin target=0xfffffff04ae77910 value=0xfffffff04ac681f8
+write64_max issued target=0xfffffff04ae77910 value=0xfffffff04ac681f8 transport=post-store-reject elapsed_ms=27
+bootstrap_write64 composed disposable=0xfffffff04ae77910 value=0xfffffff04ac681f8
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0xfffffff04ac681f8 field_ms=91 elapsed_ms=337
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=25
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04ac68130
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04ac68130 transport=post-store-reject elapsed_ms=24
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04ac68130
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04ac68130 field_ms=65 elapsed_ms=408
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04ac68138
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04ac68138 transport=post-store-reject elapsed_ms=26
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04ac68138
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04ac68138 field_ms=76 elapsed_ms=492
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=27
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=80 elapsed_ms=580
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=27
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=76 elapsed_ms=665
+write64_exact begin target=0xfffffff04ac68130 value=0xfffffff04ac681f8 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04ac68130 value=0xfffffff04ac681f8 transport=post-store-reject transient_target_zero=0 controls_ms=624 carrier_ms=28 total_ms=705
+KBULK ACK_READY control=0xfffffff04ac68118 data=0xfffffff04acf67f0 observes=0xfffffff04ac681f8 flavor=5 count=12
+CLEAN_READ PLAN address=0xfffffff04ac681e0 size=0x8 first=0xfffffff04ac681e0 last=0xfffffff04ac681e0 qwords=1
+CLEAN_READ PROGRESS current=1 total=1 pointer=0xfffffff04ac681e0 elapsed_ms=7
+READ_SETUP PLAN target=0xfffffff04ac681e0 envelope=0xfffffff04ac681a0 context=0xfffffff04ae75000 aux=0xfffffff04ae75c00 counter=0xfffffff04ae4b130 loads=20 post_link=0x0
+READ_SETUP PROGRESS phase=reset current=0 total=20 pointer=0xfffffff04ae4b130 skipped=1 elapsed_ms=5
+zero64 begin target=0xfffffff04ae750a0
+zero64 issued target=0xfffffff04ae750a0 transport=post-store-reject elapsed_ms=42
+zero64 begin target=0xfffffff04ae750b0
+zero64 issued target=0xfffffff04ae750b0 transport=post-store-reject elapsed_ms=27
+zero64 begin target=0xfffffff04ae750f0
+zero64 issued target=0xfffffff04ae750f0 transport=post-store-reject elapsed_ms=30
+READ_SETUP PROGRESS phase=zero current=3 total=20 pointer=0xfffffff04ae750f0 elapsed_ms=134
+zero64 begin target=0xfffffff04ae75218
+zero64 issued target=0xfffffff04ae75218 transport=post-store-reject elapsed_ms=29
+zero64 begin target=0xfffffff04ae75238
+zero64 issued target=0xfffffff04ae75238 transport=post-store-reject elapsed_ms=27
+zero64 begin target=0xfffffff04ae75998
+zero64 issued target=0xfffffff04ae75998 transport=post-store-reject elapsed_ms=20
+zero64 begin target=0xfffffff04ae75a40
+zero64 issued target=0xfffffff04ae75a40 transport=post-store-reject elapsed_ms=18
+READ_SETUP PROGRESS phase=zero current=7 total=20 pointer=0xfffffff04ae75a40 elapsed_ms=265
+zero64 begin target=0xfffffff04ae75a60
+zero64 issued target=0xfffffff04ae75a60 transport=post-store-reject elapsed_ms=20
+zero64 begin target=0xfffffff04ae75ca0
+zero64 issued target=0xfffffff04ae75ca0 transport=post-store-reject elapsed_ms=22
+zero64 begin target=0xfffffff04ae75ca8
+zero64 issued target=0xfffffff04ae75ca8 transport=post-store-reject elapsed_ms=19
+READ_SETUP PROGRESS phase=zero current=10 total=20 pointer=0xfffffff04ae75ca8 elapsed_ms=354
+zero64 begin target=0xfffffff04ae75028
+zero64 issued target=0xfffffff04ae75028 transport=post-store-reject elapsed_ms=24
+write64_max begin target=0xfffffff04ae75028 value=0xfffffff04ae75800
+write64_max issued target=0xfffffff04ae75028 value=0xfffffff04ae75800 transport=post-store-reject elapsed_ms=20
+bootstrap_write64 composed disposable=0xfffffff04ae75028 value=0xfffffff04ae75800
+READ_SETUP PROGRESS phase=links current=12 total=20 pointer=0xfffffff04ae75028 elapsed_ms=428
+zero64 begin target=0xfffffff04ae75030
+zero64 issued target=0xfffffff04ae75030 transport=post-store-reject elapsed_ms=23
+write64_max begin target=0xfffffff04ae75030 value=0xfffffff04ae75a00
+write64_max issued target=0xfffffff04ae75030 value=0xfffffff04ae75a00 transport=post-store-reject elapsed_ms=23
+bootstrap_write64 composed disposable=0xfffffff04ae75030 value=0xfffffff04ae75a00
+READ_SETUP PROGRESS phase=links current=14 total=20 pointer=0xfffffff04ae75030 elapsed_ms=498
+zero64 begin target=0xfffffff04ae75c48
+zero64 issued target=0xfffffff04ae75c48 transport=post-store-reject elapsed_ms=21
+write64_max begin target=0xfffffff04ae75c48 value=0x0000000000000100
+write64_max issued target=0xfffffff04ae75c48 value=0x0000000000000100 transport=post-store-reject elapsed_ms=20
+bootstrap_write64 composed disposable=0xfffffff04ae75c48 value=0x0000000000000100
+READ_SETUP PROGRESS phase=links current=16 total=20 pointer=0xfffffff04ae75c48 elapsed_ms=570
+zero64 begin target=0xfffffff04ae77748
+zero64 issued target=0xfffffff04ae77748 transport=post-store-reject elapsed_ms=25
+write64_max begin target=0xfffffff04ae77748 value=0xfffffff04ae75c00
+write64_max issued target=0xfffffff04ae77748 value=0xfffffff04ae75c00 transport=post-store-reject elapsed_ms=22
+bootstrap_write64 composed disposable=0xfffffff04ae77748 value=0xfffffff04ae75c00
+READ_SETUP PROGRESS phase=links current=18 total=20 pointer=0xfffffff04ae77748 elapsed_ms=649
+zero64 begin target=0xfffffff04ae77750
+zero64 issued target=0xfffffff04ae77750 transport=post-store-reject elapsed_ms=27
+write64_max begin target=0xfffffff04ae77750 value=0xfffffff04ac681a0
+write64_max issued target=0xfffffff04ae77750 value=0xfffffff04ac681a0 transport=post-store-reject elapsed_ms=22
+bootstrap_write64 composed disposable=0xfffffff04ae77750 value=0xfffffff04ac681a0
+READ_SETUP READY context=0xfffffff04ae75000 aux=0xfffffff04ae75c00 target=0xfffffff04ac681e0 loads=20 elapsed_ms=736
+write64_max begin target=0xfffffff04ac680f0 value=0xffffffffffffffff
+write64_max issued target=0xfffffff04ac680f0 value=0xffffffffffffffff transport=post-store-reject elapsed_ms=17
+write64_max begin target=0xfffffff04ac680f8 value=0x0000000000000100
+write64_max issued target=0xfffffff04ac680f8 value=0x0000000000000100 transport=post-store-reject elapsed_ms=23
+kread64 begin target=0xfffffff04ac681e0 relay=0xfffffff04acf6650 control=0xfffffff04ac680f0 planes=235/236/251/252 direct-copyout baseline_low=0x0006bd80 baseline_high=0x000075b1 carrier_sha=40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24 baseline_saved=1 profiled_sink=1 redirect_route=native_pair cache_mode=frozen setup_ms=743 preflight_ms=58
+KREAD RAW observed=0x0000000653a84d09 target=0xfffffff04ac681e0 bootstrap_restore=0
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=34
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+zero64 begin target=0xfffffff04ae77748
+zero64 issued target=0xfffffff04ae77748 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77748 value=0xfffffff04ae77e80
+write64_max issued target=0xfffffff04ae77748 value=0xfffffff04ae77e80 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77748 value=0xfffffff04ae77e80
+zero64 begin target=0xfffffff04ae77750
+zero64 issued target=0xfffffff04ae77750 transport=post-store-reject elapsed_ms=27
+write64_max begin target=0xfffffff04ae77750 value=0xfffffff04ae77e80
+write64_max issued target=0xfffffff04ae77750 value=0xfffffff04ae77e80 transport=post-store-reject elapsed_ms=34
+bootstrap_write64 composed disposable=0xfffffff04ae77750 value=0xfffffff04ae77e80
+EXACT_VECTOR REPAIRED vector=0xfffffff04ae77748 slots=2 descriptor=0xfffffff04ae77e80
+EXACT_WRITE PLAN target=0xfffffff04acf6650 value=0x0000eed10004e2bb context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77e00 value=0x0000eed10004e2bb
+write64_max issued target=0xfffffff04ae77e00 value=0x0000eed10004e2bb transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77e00 value=0x0000eed10004e2bb
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000eed10004e2bb field_ms=92 elapsed_ms=342
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77ef0 value=0x0000eed10004e2bb
+write64_max issued target=0xfffffff04ae77ef0 value=0x0000eed10004e2bb transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77ef0 value=0x0000eed10004e2bb
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000eed10004e2bb field_ms=86 elapsed_ms=438
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77910 value=0x0000eed10004e2bb
+write64_max issued target=0xfffffff04ae77910 value=0x0000eed10004e2bb transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77910 value=0x0000eed10004e2bb
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000eed10004e2bb field_ms=87 elapsed_ms=533
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf6650
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf6650 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf6650
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf6650 field_ms=85 elapsed_ms=625
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf6658
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf6658 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf6658
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf6658 field_ms=88 elapsed_ms=721
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=86 elapsed_ms=816
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=88 elapsed_ms=913
+write64_exact begin target=0xfffffff04acf6650 value=0x0000eed10004e2bb planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf6650 value=0x0000eed10004e2bb transport=post-store-reject transient_target_zero=0 controls_ms=679 carrier_ms=29 total_ms=959
+KREAD RESTORE current=1 total=6 pointer=0xfffffff04acf6650 elapsed_ms=973
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=29
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf66f0 value=0x0000000000000000 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=30
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000000000000000 field_ms=37 elapsed_ms=88
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=31
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000000000000000 field_ms=39 elapsed_ms=136
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=32
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000000000000000 field_ms=40 elapsed_ms=186
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf66f0
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf66f0 transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf66f0
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf66f0 field_ms=86 elapsed_ms=281
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf66f8
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf66f8 transport=post-store-reject elapsed_ms=27
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf66f8
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf66f8 field_ms=84 elapsed_ms=374
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=29
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=85 elapsed_ms=468
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=86 elapsed_ms=563
+write64_exact begin target=0xfffffff04acf66f0 value=0x0000000000000000 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf66f0 value=0x0000000000000000 transport=post-store-reject transient_target_zero=0 controls_ms=526 carrier_ms=33 total_ms=613
+KREAD RESTORE current=2 total=6 pointer=0xfffffff04acf66f0 elapsed_ms=1603
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=31
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf66f8 value=0x0000000000000000 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=30
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000000000000000 field_ms=38 elapsed_ms=92
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=26
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000000000000000 field_ms=34 elapsed_ms=135
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=33
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000000000000000 field_ms=40 elapsed_ms=182
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf66f8
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf66f8 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf66f8
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf66f8 field_ms=87 elapsed_ms=278
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf6700
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf6700 transport=post-store-reject elapsed_ms=28
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf6700
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf6700 field_ms=84 elapsed_ms=372
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=89 elapsed_ms=469
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=88 elapsed_ms=566
+write64_exact begin target=0xfffffff04acf66f8 value=0x0000000000000000 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf66f8 value=0x0000000000000000 transport=post-store-reject transient_target_zero=0 controls_ms=528 carrier_ms=27 total_ms=611
+KREAD RESTORE current=3 total=6 pointer=0xfffffff04acf66f8 elapsed_ms=2230
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=32
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf6710 value=0x0000000000000000 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=29
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000000000000000 field_ms=36 elapsed_ms=92
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=31
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000000000000000 field_ms=38 elapsed_ms=139
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=29
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000000000000000 field_ms=36 elapsed_ms=184
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf6710
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf6710 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf6710
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf6710 field_ms=86 elapsed_ms=279
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf6718
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf6718 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf6718
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf6718 field_ms=88 elapsed_ms=376
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=86 elapsed_ms=472
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=37
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=92 elapsed_ms=572
+write64_exact begin target=0xfffffff04acf6710 value=0x0000000000000000 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf6710 value=0x0000000000000000 transport=post-store-reject transient_target_zero=0 controls_ms=531 carrier_ms=32 total_ms=621
+KREAD RESTORE current=4 total=6 pointer=0xfffffff04acf6710 elapsed_ms=2867
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=31
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf6698 value=0x000000000006bd80 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77e00 value=0x000000000006bd80
+write64_max issued target=0xfffffff04ae77e00 value=0x000000000006bd80 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77e00 value=0x000000000006bd80
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x000000000006bd80 field_ms=81 elapsed_ms=136
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77ef0 value=0x000000000006bd80
+write64_max issued target=0xfffffff04ae77ef0 value=0x000000000006bd80 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77ef0 value=0x000000000006bd80
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x000000000006bd80 field_ms=86 elapsed_ms=231
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77910 value=0x000000000006bd80
+write64_max issued target=0xfffffff04ae77910 value=0x000000000006bd80 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77910 value=0x000000000006bd80
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x000000000006bd80 field_ms=89 elapsed_ms=328
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf6698
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf6698 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf6698
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf6698 field_ms=89 elapsed_ms=425
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf66a0
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf66a0 transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf66a0
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf66a0 field_ms=93 elapsed_ms=525
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=87 elapsed_ms=621
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=84 elapsed_ms=714
+write64_exact begin target=0xfffffff04acf6698 value=0x000000000006bd80 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf6698 value=0x000000000006bd80 transport=post-store-reject transient_target_zero=0 controls_ms=674 carrier_ms=32 total_ms=763
+KREAD RESTORE current=5 total=6 pointer=0xfffffff04acf6698 elapsed_ms=3645
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=33
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf66e0 value=0x00000000000075b1 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77e00 value=0x00000000000075b1
+write64_max issued target=0xfffffff04ae77e00 value=0x00000000000075b1 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77e00 value=0x00000000000075b1
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x00000000000075b1 field_ms=84 elapsed_ms=143
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=27
+write64_max begin target=0xfffffff04ae77ef0 value=0x00000000000075b1
+write64_max issued target=0xfffffff04ae77ef0 value=0x00000000000075b1 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77ef0 value=0x00000000000075b1
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x00000000000075b1 field_ms=85 elapsed_ms=236
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77910 value=0x00000000000075b1
+write64_max issued target=0xfffffff04ae77910 value=0x00000000000075b1 transport=post-store-reject elapsed_ms=25
+bootstrap_write64 composed disposable=0xfffffff04ae77910 value=0x00000000000075b1
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x00000000000075b1 field_ms=78 elapsed_ms=322
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf66e0
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf66e0 transport=post-store-reject elapsed_ms=28
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf66e0
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf66e0 field_ms=82 elapsed_ms=410
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf66e8
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf66e8 transport=post-store-reject elapsed_ms=34
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf66e8
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf66e8 field_ms=91 elapsed_ms=510
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=82 elapsed_ms=602
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=24
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=23
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=72 elapsed_ms=682
+write64_exact begin target=0xfffffff04acf66e0 value=0x00000000000075b1 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf66e0 value=0x00000000000075b1 transport=post-store-reject transient_target_zero=0 controls_ms=640 carrier_ms=34 total_ms=731
+KREAD RESTORE current=6 total=6 pointer=0xfffffff04acf66e0 elapsed_ms=4393
+zero64 begin target=0xfffffff04ac680f8
+zero64 issued target=0xfffffff04ac680f8 transport=post-store-reject elapsed_ms=29
+zero64 begin target=0xfffffff04ac680f0
+zero64 issued target=0xfffffff04ac680f0 transport=post-store-reject elapsed_ms=29
+kread64 copyout observed=0x0000000653a84d09 low=0x53a84d09 high=0x00000006 after_saved=1 restore_mode=exact restore_issued=1 restore_verified=1 restored_saved=1 controls_rearmed=1 carrier_ms=75174 restore_ms=4478 total_ms=80483
+kread64 PASS target=0xfffffff04ac681e0 value=0x0000000653a84d09 low=0x53a84d09 high=0x00000006 direct_copyout=1 relay_restore_mode=exact transport=post-store-code6-underlying2-stage4 setup_ms=743 preflight_ms=65 carrier_ms=75174 restore_ms=4478 total_ms=80491
+CLEAN_READ PASS address=0xfffffff04ac681e0 size=0x8 primitive=ane_fixed_copyout_qword target_mutation=0 relay_restored=1 qwords=1 elapsed_ms=80521 avail_mb=6033
+CLEAN_READ PLAN address=0xfffffff04ac681e8 size=0x8 first=0xfffffff04ac681e8 last=0xfffffff04ac681e8 qwords=1
+CLEAN_READ PROGRESS current=1 total=1 pointer=0xfffffff04ac681e8 elapsed_ms=8
+READ_SETUP PLAN target=0xfffffff04ac681e8 envelope=0xfffffff04ac681a8 context=0xfffffff04ae75000 aux=0xfffffff04ae75c00 counter=0xfffffff04ae4b130 loads=20 post_link=0x0
+READ_SETUP PROGRESS phase=reset current=0 total=20 pointer=0xfffffff04ae4b130 skipped=1 elapsed_ms=9
+zero64 begin target=0xfffffff04ae750a0
+zero64 issued target=0xfffffff04ae750a0 transport=post-store-reject elapsed_ms=30
+zero64 begin target=0xfffffff04ae750b0
+zero64 issued target=0xfffffff04ae750b0 transport=post-store-reject elapsed_ms=33
+zero64 begin target=0xfffffff04ae750f0
+zero64 issued target=0xfffffff04ae750f0 transport=post-store-reject elapsed_ms=28
+READ_SETUP PROGRESS phase=zero current=3 total=20 pointer=0xfffffff04ae750f0 elapsed_ms=133
+zero64 begin target=0xfffffff04ae75218
+zero64 issued target=0xfffffff04ae75218 transport=post-store-reject elapsed_ms=30
+zero64 begin target=0xfffffff04ae75238
+zero64 issued target=0xfffffff04ae75238 transport=post-store-reject elapsed_ms=23
+zero64 begin target=0xfffffff04ae75998
+zero64 issued target=0xfffffff04ae75998 transport=post-store-reject elapsed_ms=28
+zero64 begin target=0xfffffff04ae75a40
+zero64 issued target=0xfffffff04ae75a40 transport=post-store-reject elapsed_ms=26
+READ_SETUP PROGRESS phase=zero current=7 total=20 pointer=0xfffffff04ae75a40 elapsed_ms=282
+zero64 begin target=0xfffffff04ae75a60
+zero64 issued target=0xfffffff04ae75a60 transport=post-store-reject elapsed_ms=29
+zero64 begin target=0xfffffff04ae75ca0
+zero64 issued target=0xfffffff04ae75ca0 transport=post-store-reject elapsed_ms=29
+zero64 begin target=0xfffffff04ae75ca8
+zero64 issued target=0xfffffff04ae75ca8 transport=post-store-reject elapsed_ms=31
+READ_SETUP PROGRESS phase=zero current=10 total=20 pointer=0xfffffff04ae75ca8 elapsed_ms=406
+zero64 begin target=0xfffffff04ae75028
+zero64 issued target=0xfffffff04ae75028 transport=post-store-reject elapsed_ms=27
+write64_max begin target=0xfffffff04ae75028 value=0xfffffff04ae75800
+write64_max issued target=0xfffffff04ae75028 value=0xfffffff04ae75800 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae75028 value=0xfffffff04ae75800
+READ_SETUP PROGRESS phase=links current=12 total=20 pointer=0xfffffff04ae75028 elapsed_ms=499
+zero64 begin target=0xfffffff04ae75030
+zero64 issued target=0xfffffff04ae75030 transport=post-store-reject elapsed_ms=26
+write64_max begin target=0xfffffff04ae75030 value=0xfffffff04ae75a00
+write64_max issued target=0xfffffff04ae75030 value=0xfffffff04ae75a00 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae75030 value=0xfffffff04ae75a00
+READ_SETUP PROGRESS phase=links current=14 total=20 pointer=0xfffffff04ae75030 elapsed_ms=591
+zero64 begin target=0xfffffff04ae75c48
+zero64 issued target=0xfffffff04ae75c48 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae75c48 value=0x0000000000000100
+write64_max issued target=0xfffffff04ae75c48 value=0x0000000000000100 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae75c48 value=0x0000000000000100
+READ_SETUP PROGRESS phase=links current=16 total=20 pointer=0xfffffff04ae75c48 elapsed_ms=687
+zero64 begin target=0xfffffff04ae77748
+zero64 issued target=0xfffffff04ae77748 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77748 value=0xfffffff04ae75c00
+write64_max issued target=0xfffffff04ae77748 value=0xfffffff04ae75c00 transport=post-store-reject elapsed_ms=29
+bootstrap_write64 composed disposable=0xfffffff04ae77748 value=0xfffffff04ae75c00
+READ_SETUP PROGRESS phase=links current=18 total=20 pointer=0xfffffff04ae77748 elapsed_ms=779
+zero64 begin target=0xfffffff04ae77750
+zero64 issued target=0xfffffff04ae77750 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77750 value=0xfffffff04ac681a8
+write64_max issued target=0xfffffff04ae77750 value=0xfffffff04ac681a8 transport=post-store-reject elapsed_ms=25
+bootstrap_write64 composed disposable=0xfffffff04ae77750 value=0xfffffff04ac681a8
+READ_SETUP READY context=0xfffffff04ae75000 aux=0xfffffff04ae75c00 target=0xfffffff04ac681e8 loads=20 elapsed_ms=864
+write64_max begin target=0xfffffff04ac680f0 value=0xffffffffffffffff
+write64_max issued target=0xfffffff04ac680f0 value=0xffffffffffffffff transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ac680f8 value=0x0000000000000100
+write64_max issued target=0xfffffff04ac680f8 value=0x0000000000000100 transport=post-store-reject elapsed_ms=28
+kread64 begin target=0xfffffff04ac681e8 relay=0xfffffff04acf6650 control=0xfffffff04ac680f0 planes=235/236/251/252 direct-copyout baseline_low=0x0008bc7c baseline_high=0x000099ca carrier_sha=40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24 baseline_saved=1 profiled_sink=1 redirect_route=native_pair cache_mode=frozen setup_ms=870 preflight_ms=82
+KREAD RAW observed=0x0000000000000010 target=0xfffffff04ac681e8 bootstrap_restore=0
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=28
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+zero64 begin target=0xfffffff04ae77748
+zero64 issued target=0xfffffff04ae77748 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77748 value=0xfffffff04ae77e80
+write64_max issued target=0xfffffff04ae77748 value=0xfffffff04ae77e80 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77748 value=0xfffffff04ae77e80
+zero64 begin target=0xfffffff04ae77750
+zero64 issued target=0xfffffff04ae77750 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77750 value=0xfffffff04ae77e80
+write64_max issued target=0xfffffff04ae77750 value=0xfffffff04ae77e80 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77750 value=0xfffffff04ae77e80
+EXACT_VECTOR REPAIRED vector=0xfffffff04ae77748 slots=2 descriptor=0xfffffff04ae77e80
+EXACT_WRITE PLAN target=0xfffffff04acf6650 value=0x0002c41900009fd0 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77e00 value=0x0002c41900009fd0
+write64_max issued target=0xfffffff04ae77e00 value=0x0002c41900009fd0 transport=post-store-reject elapsed_ms=28
+bootstrap_write64 composed disposable=0xfffffff04ae77e00 value=0x0002c41900009fd0
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0002c41900009fd0 field_ms=82 elapsed_ms=311
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77ef0 value=0x0002c41900009fd0
+write64_max issued target=0xfffffff04ae77ef0 value=0x0002c41900009fd0 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77ef0 value=0x0002c41900009fd0
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0002c41900009fd0 field_ms=88 elapsed_ms=408
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77910 value=0x0002c41900009fd0
+write64_max issued target=0xfffffff04ae77910 value=0x0002c41900009fd0 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77910 value=0x0002c41900009fd0
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0002c41900009fd0 field_ms=88 elapsed_ms=505
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf6650
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf6650 transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf6650
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf6650 field_ms=86 elapsed_ms=599
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf6658
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf6658 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf6658
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf6658 field_ms=89 elapsed_ms=696
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=86 elapsed_ms=790
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=26
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=83 elapsed_ms=880
+write64_exact begin target=0xfffffff04acf6650 value=0x0002c41900009fd0 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf6650 value=0x0002c41900009fd0 transport=post-store-reject transient_target_zero=0 controls_ms=666 carrier_ms=30 total_ms=925
+KREAD RESTORE current=1 total=6 pointer=0xfffffff04acf6650 elapsed_ms=933
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=32
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf66f0 value=0x0000000000000000 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=28
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000000000000000 field_ms=36 elapsed_ms=94
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=33
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000000000000000 field_ms=40 elapsed_ms=142
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=29
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000000000000000 field_ms=37 elapsed_ms=188
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=25
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf66f0
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf66f0 transport=post-store-reject elapsed_ms=28
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf66f0
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf66f0 field_ms=77 elapsed_ms=270
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=25
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf66f8
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf66f8 transport=post-store-reject elapsed_ms=29
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf66f8
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf66f8 field_ms=81 elapsed_ms=360
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=26
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=81 elapsed_ms=450
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=26
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=26
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=78 elapsed_ms=535
+write64_exact begin target=0xfffffff04acf66f0 value=0x0000000000000000 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf66f0 value=0x0000000000000000 transport=post-store-reject transient_target_zero=0 controls_ms=493 carrier_ms=25 total_ms=575
+KREAD RESTORE current=2 total=6 pointer=0xfffffff04acf66f0 elapsed_ms=1526
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=33
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf66f8 value=0x0000000000000000 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=28
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000000000000000 field_ms=38 elapsed_ms=96
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=31
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000000000000000 field_ms=39 elapsed_ms=143
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=30
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000000000000000 field_ms=37 elapsed_ms=189
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=27
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf66f8
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf66f8 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf66f8
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf66f8 field_ms=85 elapsed_ms=283
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf6700
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf6700 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf6700
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf6700 field_ms=85 elapsed_ms=377
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=83 elapsed_ms=468
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=29
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=89 elapsed_ms=566
+write64_exact begin target=0xfffffff04acf66f8 value=0x0000000000000000 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf66f8 value=0x0000000000000000 transport=post-store-reject transient_target_zero=0 controls_ms=523 carrier_ms=31 total_ms=615
+KREAD RESTORE current=3 total=6 pointer=0xfffffff04acf66f8 elapsed_ms=2154
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=30
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf6710 value=0x0000000000000000 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=28
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000000000000000 field_ms=36 elapsed_ms=92
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=30
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000000000000000 field_ms=39 elapsed_ms=140
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=31
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000000000000000 field_ms=40 elapsed_ms=187
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf6710
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf6710 transport=post-store-reject elapsed_ms=38
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf6710
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf6710 field_ms=91 elapsed_ms=288
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=27
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf6718
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf6718 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf6718
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf6718 field_ms=82 elapsed_ms=378
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=86 elapsed_ms=474
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=29
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=91 elapsed_ms=573
+write64_exact begin target=0xfffffff04acf6710 value=0x0000000000000000 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf6710 value=0x0000000000000000 transport=post-store-reject transient_target_zero=0 controls_ms=535 carrier_ms=29 total_ms=619
+KREAD RESTORE current=4 total=6 pointer=0xfffffff04acf6710 elapsed_ms=2792
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=29
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf6698 value=0x000000000008bc7c context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77e00 value=0x000000000008bc7c
+write64_max issued target=0xfffffff04ae77e00 value=0x000000000008bc7c transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77e00 value=0x000000000008bc7c
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x000000000008bc7c field_ms=83 elapsed_ms=139
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77ef0 value=0x000000000008bc7c
+write64_max issued target=0xfffffff04ae77ef0 value=0x000000000008bc7c transport=post-store-reject elapsed_ms=27
+bootstrap_write64 composed disposable=0xfffffff04ae77ef0 value=0x000000000008bc7c
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x000000000008bc7c field_ms=84 elapsed_ms=230
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77910 value=0x000000000008bc7c
+write64_max issued target=0xfffffff04ae77910 value=0x000000000008bc7c transport=post-store-reject elapsed_ms=29
+bootstrap_write64 composed disposable=0xfffffff04ae77910 value=0x000000000008bc7c
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x000000000008bc7c field_ms=88 elapsed_ms=327
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=25
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf6698
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf6698 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf6698
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf6698 field_ms=81 elapsed_ms=415
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf66a0
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf66a0 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf66a0
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf66a0 field_ms=86 elapsed_ms=510
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=29
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=83 elapsed_ms=602
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=87 elapsed_ms=697
+write64_exact begin target=0xfffffff04acf6698 value=0x000000000008bc7c planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf6698 value=0x000000000008bc7c transport=post-store-reject transient_target_zero=0 controls_ms=657 carrier_ms=29 total_ms=742
+KREAD RESTORE current=5 total=6 pointer=0xfffffff04acf6698 elapsed_ms=3548
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=31
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf66e0 value=0x00000000000099ca context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77e00 value=0x00000000000099ca
+write64_max issued target=0xfffffff04ae77e00 value=0x00000000000099ca transport=post-store-reject elapsed_ms=28
+bootstrap_write64 composed disposable=0xfffffff04ae77e00 value=0x00000000000099ca
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x00000000000099ca field_ms=81 elapsed_ms=139
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77ef0 value=0x00000000000099ca
+write64_max issued target=0xfffffff04ae77ef0 value=0x00000000000099ca transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77ef0 value=0x00000000000099ca
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x00000000000099ca field_ms=86 elapsed_ms=234
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77910 value=0x00000000000099ca
+write64_max issued target=0xfffffff04ae77910 value=0x00000000000099ca transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77910 value=0x00000000000099ca
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x00000000000099ca field_ms=88 elapsed_ms=329
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=27
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf66e0
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf66e0 transport=post-store-reject elapsed_ms=27
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf66e0
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf66e0 field_ms=77 elapsed_ms=416
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf66e8
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf66e8 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf66e8
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf66e8 field_ms=89 elapsed_ms=514
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=28
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=85 elapsed_ms=608
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=35
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=87 elapsed_ms=705
+write64_exact begin target=0xfffffff04acf66e0 value=0x00000000000099ca planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf66e0 value=0x00000000000099ca transport=post-store-reject transient_target_zero=0 controls_ms=665 carrier_ms=29 total_ms=751
+KREAD RESTORE current=6 total=6 pointer=0xfffffff04acf66e0 elapsed_ms=4317
+zero64 begin target=0xfffffff04ac680f8
+zero64 issued target=0xfffffff04ac680f8 transport=post-store-reject elapsed_ms=26
+zero64 begin target=0xfffffff04ac680f0
+zero64 issued target=0xfffffff04ac680f0 transport=post-store-reject elapsed_ms=32
+kread64 copyout observed=0x0000000000000010 low=0x00000010 high=0x00000000 after_saved=1 restore_mode=exact restore_issued=1 restore_verified=1 restored_saved=1 controls_rearmed=1 carrier_ms=18 restore_ms=4400 total_ms=5399
+kread64 PASS target=0xfffffff04ac681e8 value=0x0000000000000010 low=0x00000010 high=0x00000000 direct_copyout=1 relay_restore_mode=exact transport=post-store-code59-underlying19-stage4 setup_ms=870 preflight_ms=90 carrier_ms=18 restore_ms=4400 total_ms=5407
+CLEAN_READ PASS address=0xfffffff04ac681e8 size=0x8 primitive=ane_fixed_copyout_qword target_mutation=0 relay_restored=1 qwords=1 elapsed_ms=5434 avail_mb=5988
+CLEAN_READ PLAN address=0xfffffff04ac681f0 size=0x8 first=0xfffffff04ac681f0 last=0xfffffff04ac681f0 qwords=1
+CLEAN_READ PROGRESS current=1 total=1 pointer=0xfffffff04ac681f0 elapsed_ms=9
+READ_SETUP PLAN target=0xfffffff04ac681f0 envelope=0xfffffff04ac681b0 context=0xfffffff04ae75000 aux=0xfffffff04ae75c00 counter=0xfffffff04ae4b130 loads=20 post_link=0x0
+READ_SETUP PROGRESS phase=reset current=0 total=20 pointer=0xfffffff04ae4b130 skipped=1 elapsed_ms=6
+zero64 begin target=0xfffffff04ae750a0
+zero64 issued target=0xfffffff04ae750a0 transport=post-store-reject elapsed_ms=28
+zero64 begin target=0xfffffff04ae750b0
+zero64 issued target=0xfffffff04ae750b0 transport=post-store-reject elapsed_ms=29
+zero64 begin target=0xfffffff04ae750f0
+zero64 issued target=0xfffffff04ae750f0 transport=post-store-reject elapsed_ms=30
+READ_SETUP PROGRESS phase=zero current=3 total=20 pointer=0xfffffff04ae750f0 elapsed_ms=127
+zero64 begin target=0xfffffff04ae75218
+zero64 issued target=0xfffffff04ae75218 transport=post-store-reject elapsed_ms=40
+zero64 begin target=0xfffffff04ae75238
+zero64 issued target=0xfffffff04ae75238 transport=post-store-reject elapsed_ms=51
+zero64 begin target=0xfffffff04ae75998
+zero64 issued target=0xfffffff04ae75998 transport=post-store-reject elapsed_ms=36
+zero64 begin target=0xfffffff04ae75a40
+zero64 issued target=0xfffffff04ae75a40 transport=post-store-reject elapsed_ms=38
+READ_SETUP PROGRESS phase=zero current=7 total=20 pointer=0xfffffff04ae75a40 elapsed_ms=347
+zero64 begin target=0xfffffff04ae75a60
+zero64 issued target=0xfffffff04ae75a60 transport=post-store-reject elapsed_ms=29
+zero64 begin target=0xfffffff04ae75ca0
+zero64 issued target=0xfffffff04ae75ca0 transport=post-store-reject elapsed_ms=32
+zero64 begin target=0xfffffff04ae75ca8
+zero64 issued target=0xfffffff04ae75ca8 transport=post-store-reject elapsed_ms=28
+READ_SETUP PROGRESS phase=zero current=10 total=20 pointer=0xfffffff04ae75ca8 elapsed_ms=468
+zero64 begin target=0xfffffff04ae75028
+zero64 issued target=0xfffffff04ae75028 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae75028 value=0xfffffff04ae75800
+write64_max issued target=0xfffffff04ae75028 value=0xfffffff04ae75800 transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae75028 value=0xfffffff04ae75800
+READ_SETUP PROGRESS phase=links current=12 total=20 pointer=0xfffffff04ae75028 elapsed_ms=566
+zero64 begin target=0xfffffff04ae75030
+zero64 issued target=0xfffffff04ae75030 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae75030 value=0xfffffff04ae75a00
+write64_max issued target=0xfffffff04ae75030 value=0xfffffff04ae75a00 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae75030 value=0xfffffff04ae75a00
+READ_SETUP PROGRESS phase=links current=14 total=20 pointer=0xfffffff04ae75030 elapsed_ms=664
+zero64 begin target=0xfffffff04ae75c48
+zero64 issued target=0xfffffff04ae75c48 transport=post-store-reject elapsed_ms=34
+write64_max begin target=0xfffffff04ae75c48 value=0x0000000000000100
+write64_max issued target=0xfffffff04ae75c48 value=0x0000000000000100 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae75c48 value=0x0000000000000100
+READ_SETUP PROGRESS phase=links current=16 total=20 pointer=0xfffffff04ae75c48 elapsed_ms=764
+zero64 begin target=0xfffffff04ae77748
+zero64 issued target=0xfffffff04ae77748 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77748 value=0xfffffff04ae75c00
+write64_max issued target=0xfffffff04ae77748 value=0xfffffff04ae75c00 transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77748 value=0xfffffff04ae75c00
+READ_SETUP PROGRESS phase=links current=18 total=20 pointer=0xfffffff04ae77748 elapsed_ms=864
+zero64 begin target=0xfffffff04ae77750
+zero64 issued target=0xfffffff04ae77750 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77750 value=0xfffffff04ac681b0
+write64_max issued target=0xfffffff04ae77750 value=0xfffffff04ac681b0 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77750 value=0xfffffff04ac681b0
+READ_SETUP READY context=0xfffffff04ae75000 aux=0xfffffff04ae75c00 target=0xfffffff04ac681f0 loads=20 elapsed_ms=966
+write64_max begin target=0xfffffff04ac680f0 value=0xffffffffffffffff
+write64_max issued target=0xfffffff04ac680f0 value=0xffffffffffffffff transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ac680f8 value=0x0000000000000100
+write64_max issued target=0xfffffff04ac680f8 value=0x0000000000000100 transport=post-store-reject elapsed_ms=32
+kread64 begin target=0xfffffff04ac681f0 relay=0xfffffff04acf6650 control=0xfffffff04ac680f0 planes=235/236/251/252 direct-copyout baseline_low=0x0008bd2d baseline_high=0x00009968 carrier_sha=40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24 baseline_saved=1 profiled_sink=1 redirect_route=native_pair cache_mode=frozen setup_ms=975 preflight_ms=88
+KREAD RAW observed=0x0000000000000003 target=0xfffffff04ac681f0 bootstrap_restore=0
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=32
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+zero64 begin target=0xfffffff04ae77748
+zero64 issued target=0xfffffff04ae77748 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77748 value=0xfffffff04ae77e80
+write64_max issued target=0xfffffff04ae77748 value=0xfffffff04ae77e80 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77748 value=0xfffffff04ae77e80
+zero64 begin target=0xfffffff04ae77750
+zero64 issued target=0xfffffff04ae77750 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77750 value=0xfffffff04ae77e80
+write64_max issued target=0xfffffff04ae77750 value=0xfffffff04ae77e80 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77750 value=0xfffffff04ae77e80
+EXACT_VECTOR REPAIRED vector=0xfffffff04ae77748 slots=2 descriptor=0xfffffff04ae77e80
+EXACT_WRITE PLAN target=0xfffffff04acf6650 value=0x0002cc4300008bd3 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77e00 value=0x0002cc4300008bd3
+write64_max issued target=0xfffffff04ae77e00 value=0x0002cc4300008bd3 transport=post-store-reject elapsed_ms=36
+bootstrap_write64 composed disposable=0xfffffff04ae77e00 value=0x0002cc4300008bd3
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0002cc4300008bd3 field_ms=91 elapsed_ms=331
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77ef0 value=0x0002cc4300008bd3
+write64_max issued target=0xfffffff04ae77ef0 value=0x0002cc4300008bd3 transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77ef0 value=0x0002cc4300008bd3
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0002cc4300008bd3 field_ms=89 elapsed_ms=430
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=36
+write64_max begin target=0xfffffff04ae77910 value=0x0002cc4300008bd3
+write64_max issued target=0xfffffff04ae77910 value=0x0002cc4300008bd3 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77910 value=0x0002cc4300008bd3
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0002cc4300008bd3 field_ms=94 elapsed_ms=533
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf6650
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf6650 transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf6650
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf6650 field_ms=93 elapsed_ms=634
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf6658
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf6658 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf6658
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf6658 field_ms=87 elapsed_ms=730
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=89 elapsed_ms=827
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=90 elapsed_ms=926
+write64_exact begin target=0xfffffff04acf6650 value=0x0002cc4300008bd3 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf6650 value=0x0002cc4300008bd3 transport=post-store-reject transient_target_zero=0 controls_ms=705 carrier_ms=32 total_ms=974
+KREAD RESTORE current=1 total=6 pointer=0xfffffff04acf6650 elapsed_ms=983
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=30
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf66f0 value=0x0000000000000000 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=29
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000000000000000 field_ms=39 elapsed_ms=96
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=30
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000000000000000 field_ms=40 elapsed_ms=145
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=33
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000000000000000 field_ms=43 elapsed_ms=198
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf66f0
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf66f0 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf66f0
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf66f0 field_ms=87 elapsed_ms=294
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf66f8
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf66f8 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf66f8
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf66f8 field_ms=90 elapsed_ms=394
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=27
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=25
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=79 elapsed_ms=482
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=24
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=35
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=84 elapsed_ms=576
+write64_exact begin target=0xfffffff04acf66f0 value=0x0000000000000000 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf66f0 value=0x0000000000000000 transport=post-store-reject transient_target_zero=0 controls_ms=534 carrier_ms=32 total_ms=624
+KREAD RESTORE current=2 total=6 pointer=0xfffffff04acf66f0 elapsed_ms=1624
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=31
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf66f8 value=0x0000000000000000 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=32
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000000000000000 field_ms=41 elapsed_ms=99
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=30
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000000000000000 field_ms=39 elapsed_ms=147
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=32
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000000000000000 field_ms=41 elapsed_ms=197
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=27
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf66f8
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf66f8 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf66f8
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf66f8 field_ms=86 elapsed_ms=291
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=34
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf6700
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf6700 transport=post-store-reject elapsed_ms=34
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf6700
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf6700 field_ms=96 elapsed_ms=397
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=34
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=92 elapsed_ms=499
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=86 elapsed_ms=594
+write64_exact begin target=0xfffffff04acf66f8 value=0x0000000000000000 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf66f8 value=0x0000000000000000 transport=post-store-reject transient_target_zero=0 controls_ms=554 carrier_ms=32 total_ms=644
+KREAD RESTORE current=3 total=6 pointer=0xfffffff04acf66f8 elapsed_ms=2292
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=36
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf6710 value=0x0000000000000000 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=29
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000000000000000 field_ms=38 elapsed_ms=99
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=30
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000000000000000 field_ms=39 elapsed_ms=146
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=32
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000000000000000 field_ms=41 elapsed_ms=196
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=34
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf6710
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf6710 transport=post-store-reject elapsed_ms=34
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf6710
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf6710 field_ms=97 elapsed_ms=302
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=34
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf6718
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf6718 transport=post-store-reject elapsed_ms=38
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf6718
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf6718 field_ms=98 elapsed_ms=412
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=29
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=28
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=84 elapsed_ms=502
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=25
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=85 elapsed_ms=596
+write64_exact begin target=0xfffffff04acf6710 value=0x0000000000000000 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf6710 value=0x0000000000000000 transport=post-store-reject transient_target_zero=0 controls_ms=551 carrier_ms=29 total_ms=645
+KREAD RESTORE current=4 total=6 pointer=0xfffffff04acf6710 elapsed_ms=2955
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=29
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf6698 value=0x000000000008bd2d context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77e00 value=0x000000000008bd2d
+write64_max issued target=0xfffffff04ae77e00 value=0x000000000008bd2d transport=post-store-reject elapsed_ms=26
+bootstrap_write64 composed disposable=0xfffffff04ae77e00 value=0x000000000008bd2d
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x000000000008bd2d field_ms=80 elapsed_ms=135
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=31
+write64_max begin target=0xfffffff04ae77ef0 value=0x000000000008bd2d
+write64_max issued target=0xfffffff04ae77ef0 value=0x000000000008bd2d transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77ef0 value=0x000000000008bd2d
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x000000000008bd2d field_ms=90 elapsed_ms=234
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=35
+write64_max begin target=0xfffffff04ae77910 value=0x000000000008bd2d
+write64_max issued target=0xfffffff04ae77910 value=0x000000000008bd2d transport=post-store-reject elapsed_ms=35
+bootstrap_write64 composed disposable=0xfffffff04ae77910 value=0x000000000008bd2d
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x000000000008bd2d field_ms=97 elapsed_ms=339
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf6698
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf6698 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf6698
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf6698 field_ms=86 elapsed_ms=434
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf66a0
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf66a0 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf66a0
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf66a0 field_ms=92 elapsed_ms=533
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=33
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=29
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=87 elapsed_ms=631
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=28
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=83 elapsed_ms=723
+write64_exact begin target=0xfffffff04acf6698 value=0x000000000008bd2d planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf6698 value=0x000000000008bd2d transport=post-store-reject transient_target_zero=0 controls_ms=686 carrier_ms=32 total_ms=773
+KREAD RESTORE current=5 total=6 pointer=0xfffffff04acf6698 elapsed_ms=3745
+zero64 begin target=0xfffffff04ae4b130
+zero64 issued target=0xfffffff04ae4b130 transport=post-store-reject elapsed_ms=36
+EXACT_WRITE TRACE_RESET counter=0xfffffff04ae4b130 skipped=0
+EXACT_WRITE PLAN target=0xfffffff04acf66e0 value=0x0000000000009968 context=0xfffffff04ae77d30 procedure=0xfffffff04ae77b38 controls=7
+zero64 begin target=0xfffffff04ae77e00
+zero64 issued target=0xfffffff04ae77e00 transport=post-store-reject elapsed_ms=38
+write64_max begin target=0xfffffff04ae77e00 value=0x0000000000009968
+write64_max issued target=0xfffffff04ae77e00 value=0x0000000000009968 transport=post-store-reject elapsed_ms=30
+bootstrap_write64 composed disposable=0xfffffff04ae77e00 value=0x0000000000009968
+EXACT_WRITE PROGRESS phase=control current=1 total=7 pointer=0xfffffff04ae77e00 value=0x0000000000009968 field_ms=94 elapsed_ms=160
+zero64 begin target=0xfffffff04ae77ef0
+zero64 issued target=0xfffffff04ae77ef0 transport=post-store-reject elapsed_ms=30
+write64_max begin target=0xfffffff04ae77ef0 value=0x0000000000009968
+write64_max issued target=0xfffffff04ae77ef0 value=0x0000000000009968 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77ef0 value=0x0000000000009968
+EXACT_WRITE PROGRESS phase=control current=2 total=7 pointer=0xfffffff04ae77ef0 value=0x0000000000009968 field_ms=88 elapsed_ms=257
+zero64 begin target=0xfffffff04ae77910
+zero64 issued target=0xfffffff04ae77910 transport=post-store-reject elapsed_ms=27
+write64_max begin target=0xfffffff04ae77910 value=0x0000000000009968
+write64_max issued target=0xfffffff04ae77910 value=0x0000000000009968 transport=post-store-reject elapsed_ms=33
+bootstrap_write64 composed disposable=0xfffffff04ae77910 value=0x0000000000009968
+EXACT_WRITE PROGRESS phase=control current=3 total=7 pointer=0xfffffff04ae77910 value=0x0000000000009968 field_ms=91 elapsed_ms=357
+zero64 begin target=0xfffffff04ae77c50
+zero64 issued target=0xfffffff04ae77c50 transport=post-store-reject elapsed_ms=34
+write64_max begin target=0xfffffff04ae77c50 value=0xfffffff04acf66e0
+write64_max issued target=0xfffffff04ae77c50 value=0xfffffff04acf66e0 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff04ae77c50 value=0xfffffff04acf66e0
+EXACT_WRITE PROGRESS phase=control current=4 total=7 pointer=0xfffffff04ae77c50 value=0xfffffff04acf66e0 field_ms=89 elapsed_ms=457
+zero64 begin target=0xfffffff04ae77c58
+zero64 issued target=0xfffffff04ae77c58 transport=post-store-reject elapsed_ms=28
+write64_max begin target=0xfffffff04ae77c58 value=0xfffffff04acf66e8
+write64_max issued target=0xfffffff04ae77c58 value=0xfffffff04acf66e8 transport=post-store-reject elapsed_ms=31
+bootstrap_write64 composed disposable=0xfffffff04ae77c58 value=0xfffffff04acf66e8
+EXACT_WRITE PROGRESS phase=control current=5 total=7 pointer=0xfffffff04ae77c58 value=0xfffffff04acf66e8 field_ms=85 elapsed_ms=549
+zero64 begin target=0xfffffff04ae77990
+zero64 issued target=0xfffffff04ae77990 transport=post-store-reject elapsed_ms=32
+write64_max begin target=0xfffffff04ae77990 value=0xfffffff04ae779d0
+write64_max issued target=0xfffffff04ae77990 value=0xfffffff04ae779d0 transport=post-store-reject elapsed_ms=35
+bootstrap_write64 composed disposable=0xfffffff04ae77990 value=0xfffffff04ae779d0
+EXACT_WRITE PROGRESS phase=control current=6 total=7 pointer=0xfffffff04ae77990 value=0xfffffff04ae779d0 field_ms=99 elapsed_ms=657
+zero64 begin target=0xfffffff04ae77bd8
+zero64 issued target=0xfffffff04ae77bd8 transport=post-store-reject elapsed_ms=35
+write64_max begin target=0xfffffff04ae77bd8 value=0x0000000000000001
+write64_max issued target=0xfffffff04ae77bd8 value=0x0000000000000001 transport=post-store-reject elapsed_ms=29
+bootstrap_write64 composed disposable=0xfffffff04ae77bd8 value=0x0000000000000001
+EXACT_WRITE PROGRESS phase=control current=7 total=7 pointer=0xfffffff04ae77bd8 value=0x0000000000000001 field_ms=89 elapsed_ms=758
+write64_exact begin target=0xfffffff04acf66e0 value=0x0000000000009968 planes=97/98/103/104/165/166 literal_one_probe=0
+write64_exact transport loaded=0 exception=0 handle=0 inputs=0 outputs=0 error=com.apple.appleneuralengine:53 createProgramInstanceForModel:modelToken:modelFilePath:qos:isPreCompiled:enablePowerSaving:skipPreparePhase:statsMask:memoryPoolID:enableLateLatch:modelIdentityStr:owningPid:cacheUrlIdentifier:aotCacheUrlIdentifier:optOutOfModelMemoryUnwiring:intermediateBufferSizeHint:error:: Program load failed — no memory (transient; retry under lower memory pressure) (underlying=0x1) allow_completed=0
+write64_exact PASS target=0xfffffff04acf66e0 value=0x0000000000009968 transport=post-store-reject transient_target_zero=0 controls_ms=711 carrier_ms=28 total_ms=804
+KREAD RESTORE current=6 total=6 pointer=0xfffffff04acf66e0 elapsed_ms=4568
+zero64 begin target=0xfffffff04ac680f8
+zero64 issued target=0xfffffff04ac680f8 transport=post-store-reject elapsed_ms=30
+zero64 begin target=0xfffffff04ac680f0
+zero64 issued target=0xfffffff04ac680f0 transport=post-store-reject elapsed_ms=37
+kread64 copyout observed=0x0000000000000003 low=0x00000003 high=0x00000000 after_saved=1 restore_mode=exact restore_issued=1 restore_verified=1 restored_saved=1 controls_rearmed=1 carrier_ms=26 restore_ms=4665 total_ms=5787
+kread64 PASS target=0xfffffff04ac681f0 value=0x0000000000000003 low=0x00000003 high=0x00000000 direct_copyout=1 relay_restore_mode=exact transport=post-store-code59-underlying19-stage4 setup_ms=975 preflight_ms=97 carrier_ms=26 restore_ms=4665 total_ms=5797
+CLEAN_READ PASS address=0xfffffff04ac681f0 size=0x8 primitive=ane_fixed_copyout_qword target_mutation=0 relay_restored=1 qwords=1 elapsed_ms=5824 avail_mb=5947
+KRW FREEZE BASE control=0xfffffff04ac681e0 live tick=0x0000000653a84d09 count=0x0000000000000010 limit=0x0000000000000003 -> tick=0x0000000693a84d09 count=0x0000000000000004 readable=1
+KBULK FREEZE tick=0x0000000693a84d09 count=0x0000000000000004 readable=1
+write64_max begin target=0xfffffff04ac681e0 value=0x0000000693a84d09
+write64_max issued target=0xfffffff04ac681e0 value=0x0000000693a84d09 transport=post-store-reject elapsed_ms=31
+KBULK FREEZE count skipped (live count already >= limit)
+KBULK BEGIN control=0xfffffff04ac681e0 data=0xfffffff04acf68ec flavor=3 count=4 window=0x10 ack=1

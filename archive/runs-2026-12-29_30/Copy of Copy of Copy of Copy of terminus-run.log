@@ -1,0 +1,344 @@
+
+== 1/3  Initialize ==
+Resolving KASLR and preparing the kernel primitive.
+SESSION_START id=D576CD0A-02D6-4740-9787-CC5189474CB6
+TARGET iphone16,1-24B119
+HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+HWX_LAYOUT zero maps=0x5608/0x573c
+templates verified (read/write_max/write_exact/zero64) hwx_subtype=7
+KASLR CACHE HIT slide=0x00000000498d0000 base=0xfffffff0508dc000
+KRW POINTERS static=0xfffffff00700c000 slide=0x00000000498d0000 base=0xfffffff0508dc000 top=0xfffffff054e08000 trace_ring=0xfffffff054dc3130 scratch=0xfffffff054e05000
+EXACT_SCRATCH PLAN base=0xfffffff054e05000 context=0xfffffff054e07d30 procedure=0xfffffff054e07b38 vector=0xfffffff054e07748 start=0 writes=82 end=0xfffffff054e07fe8
+zero64 begin target=0xfffffff054ddb130
+zero64 issued target=0xfffffff054ddb130 transport=post-store-reject elapsed_ms=20
+EXACT_SCRATCH TRACE_RESET counter=0xfffffff054ddb130 start=0 skipped=0
+zero64 begin target=0xfffffff054e07dd0
+zero64 issued target=0xfffffff054e07dd0 transport=post-store-reject elapsed_ms=5
+write64_max begin target=0xfffffff054e07dd0 value=0xfffffff054e07e10
+write64_max issued target=0xfffffff054e07dd0 value=0xfffffff054e07e10 transport=post-store-reject elapsed_ms=7
+bootstrap_write64 composed disposable=0xfffffff054e07dd0 value=0xfffffff054e07e10
+zero64 begin target=0xfffffff054e07dd8
+zero64 issued target=0xfffffff054e07dd8 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07dd8 value=0xfffffff054e07e58
+write64_max issued target=0xfffffff054e07dd8 value=0xfffffff054e07e58 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e07dd8 value=0xfffffff054e07e58
+zero64 begin target=0xfffffff054e07de0
+zero64 issued target=0xfffffff054e07de0 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07de0 value=0xfffffff054e07e60
+write64_max issued target=0xfffffff054e07de0 value=0xfffffff054e07e60 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07de0 value=0xfffffff054e07e60
+zero64 begin target=0xfffffff054e07d48
+zero64 issued target=0xfffffff054e07d48 transport=post-store-reject elapsed_ms=3
+EXACT_SCRATCH PROGRESS phase=root-context current=4 total=82 pointer=0xfffffff054e07d48 value=0x0000000000000000 field_ms=4 elapsed_ms=69
+zero64 begin target=0xfffffff054e07e08
+zero64 issued target=0xfffffff054e07e08 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07e08 value=0x0000000000000001
+write64_max issued target=0xfffffff054e07e08 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07e08 value=0x0000000000000001
+zero64 begin target=0xfffffff054e07e10
+zero64 issued target=0xfffffff054e07e10 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07e10 value=0xfffffff054e05700
+write64_max issued target=0xfffffff054e07e10 value=0xfffffff054e05700 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07e10 value=0xfffffff054e05700
+zero64 begin target=0xfffffff054e05700
+zero64 issued target=0xfffffff054e05700 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e05700 value=0x0000000000000001
+write64_max issued target=0xfffffff054e05700 value=0x0000000000000001 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e05700 value=0x0000000000000001
+zero64 begin target=0xfffffff054e05708
+zero64 issued target=0xfffffff054e05708 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07e18
+zero64 issued target=0xfffffff054e07e18 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07e18 value=0xfffffff054e05710
+write64_max issued target=0xfffffff054e07e18 value=0xfffffff054e05710 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07e18 value=0xfffffff054e05710
+zero64 begin target=0xfffffff054e05710
+zero64 issued target=0xfffffff054e05710 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e05710 value=0x0000000000000001
+write64_max issued target=0xfffffff054e05710 value=0x0000000000000001 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e05710 value=0x0000000000000001
+zero64 begin target=0xfffffff054e05718
+zero64 issued target=0xfffffff054e05718 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07e20
+zero64 issued target=0xfffffff054e07e20 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07e20 value=0xfffffff054e05720
+write64_max issued target=0xfffffff054e07e20 value=0xfffffff054e05720 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07e20 value=0xfffffff054e05720
+zero64 begin target=0xfffffff054e05720
+zero64 issued target=0xfffffff054e05720 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e05720 value=0x0000000000000001
+write64_max issued target=0xfffffff054e05720 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e05720 value=0x0000000000000001
+zero64 begin target=0xfffffff054e05728
+zero64 issued target=0xfffffff054e05728 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07e28
+zero64 issued target=0xfffffff054e07e28 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07e28 value=0xfffffff054e05730
+write64_max issued target=0xfffffff054e07e28 value=0xfffffff054e05730 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07e28 value=0xfffffff054e05730
+zero64 begin target=0xfffffff054e05730
+zero64 issued target=0xfffffff054e05730 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e05730 value=0x0000000000000001
+write64_max issued target=0xfffffff054e05730 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e05730 value=0x0000000000000001
+zero64 begin target=0xfffffff054e05738
+zero64 issued target=0xfffffff054e05738 transport=post-store-reject elapsed_ms=4
+EXACT_SCRATCH PROGRESS phase=state-vector current=17 total=82 pointer=0xfffffff054e05738 value=0x0000000000000000 field_ms=5 elapsed_ms=214
+zero64 begin target=0xfffffff054e07e30
+zero64 issued target=0xfffffff054e07e30 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07e30 value=0xfffffff054e05740
+write64_max issued target=0xfffffff054e07e30 value=0xfffffff054e05740 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07e30 value=0xfffffff054e05740
+zero64 begin target=0xfffffff054e05740
+zero64 issued target=0xfffffff054e05740 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e05740 value=0x0000000000000001
+write64_max issued target=0xfffffff054e05740 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e05740 value=0x0000000000000001
+zero64 begin target=0xfffffff054e05748
+zero64 issued target=0xfffffff054e05748 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07e38
+zero64 issued target=0xfffffff054e07e38 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07e38 value=0xfffffff054e05750
+write64_max issued target=0xfffffff054e07e38 value=0xfffffff054e05750 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07e38 value=0xfffffff054e05750
+zero64 begin target=0xfffffff054e05750
+zero64 issued target=0xfffffff054e05750 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e05750 value=0x0000000000000001
+write64_max issued target=0xfffffff054e05750 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e05750 value=0x0000000000000001
+zero64 begin target=0xfffffff054e05758
+zero64 issued target=0xfffffff054e05758 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07e40
+zero64 issued target=0xfffffff054e07e40 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07e40 value=0xfffffff054e05760
+write64_max issued target=0xfffffff054e07e40 value=0xfffffff054e05760 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e07e40 value=0xfffffff054e05760
+zero64 begin target=0xfffffff054e05760
+zero64 issued target=0xfffffff054e05760 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e05760 value=0x0000000000000001
+write64_max issued target=0xfffffff054e05760 value=0x0000000000000001 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e05760 value=0x0000000000000001
+zero64 begin target=0xfffffff054e05768
+zero64 issued target=0xfffffff054e05768 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07e48
+zero64 issued target=0xfffffff054e07e48 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07e48 value=0xfffffff054e05770
+write64_max issued target=0xfffffff054e07e48 value=0xfffffff054e05770 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07e48 value=0xfffffff054e05770
+zero64 begin target=0xfffffff054e05770
+zero64 issued target=0xfffffff054e05770 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e05770 value=0x0000000000000001
+write64_max issued target=0xfffffff054e05770 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e05770 value=0x0000000000000001
+zero64 begin target=0xfffffff054e05778
+zero64 issued target=0xfffffff054e05778 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07e50
+zero64 issued target=0xfffffff054e07e50 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07e50 value=0xfffffff054e05780
+write64_max issued target=0xfffffff054e07e50 value=0xfffffff054e05780 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07e50 value=0xfffffff054e05780
+zero64 begin target=0xfffffff054e05780
+zero64 issued target=0xfffffff054e05780 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e05780 value=0x0000000000000001
+write64_max issued target=0xfffffff054e05780 value=0x0000000000000001 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e05780 value=0x0000000000000001
+zero64 begin target=0xfffffff054e05788
+zero64 issued target=0xfffffff054e05788 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07b38
+zero64 issued target=0xfffffff054e07b38 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07b78
+zero64 issued target=0xfffffff054e07b78 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07b78 value=0xfffffff054e07980
+write64_max issued target=0xfffffff054e07b78 value=0xfffffff054e07980 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07b78 value=0xfffffff054e07980
+zero64 begin target=0xfffffff054e07b88
+zero64 issued target=0xfffffff054e07b88 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07b88 value=0xfffffff054e07f58
+write64_max issued target=0xfffffff054e07b88 value=0xfffffff054e07f58 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07b88 value=0xfffffff054e07f58
+EXACT_SCRATCH PROGRESS phase=procedure-graph current=35 total=82 pointer=0xfffffff054e07b88 value=0xfffffff054e07f58 field_ms=9 elapsed_ms=391
+zero64 begin target=0xfffffff054e07b90
+zero64 issued target=0xfffffff054e07b90 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07b90 value=0xfffffff054e07f70
+write64_max issued target=0xfffffff054e07b90 value=0xfffffff054e07f70 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e07b90 value=0xfffffff054e07f70
+zero64 begin target=0xfffffff054e07bd8
+zero64 issued target=0xfffffff054e07bd8 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07be0
+zero64 issued target=0xfffffff054e07be0 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e07be8
+zero64 issued target=0xfffffff054e07be8 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07bf0
+zero64 issued target=0xfffffff054e07bf0 transport=post-store-reject elapsed_ms=3
+EXACT_SCRATCH PROGRESS phase=destination current=40 total=82 pointer=0xfffffff054e07bf0 value=0x0000000000000000 field_ms=4 elapsed_ms=432
+zero64 begin target=0xfffffff054e07bf8
+zero64 issued target=0xfffffff054e07bf8 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e07c38
+zero64 issued target=0xfffffff054e07c38 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07c38 value=0xfffffff054e07748
+write64_max issued target=0xfffffff054e07c38 value=0xfffffff054e07748 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07c38 value=0xfffffff054e07748
+zero64 begin target=0xfffffff054e07c40
+zero64 issued target=0xfffffff054e07c40 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07c40 value=0xfffffff054e07750
+write64_max issued target=0xfffffff054e07c40 value=0xfffffff054e07750 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e07c40 value=0xfffffff054e07750
+zero64 begin target=0xfffffff054e07c68
+zero64 issued target=0xfffffff054e07c68 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07c68 value=0xfffffff054e07ef8
+write64_max issued target=0xfffffff054e07c68 value=0xfffffff054e07ef8 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07c68 value=0xfffffff054e07ef8
+EXACT_SCRATCH PROGRESS phase=metadata current=44 total=82 pointer=0xfffffff054e07c68 value=0xfffffff054e07ef8 field_ms=10 elapsed_ms=478
+zero64 begin target=0xfffffff054e07c70
+zero64 issued target=0xfffffff054e07c70 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07c70 value=0xfffffff054e07f00
+write64_max issued target=0xfffffff054e07c70 value=0xfffffff054e07f00 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07c70 value=0xfffffff054e07f00
+zero64 begin target=0xfffffff054e07c80
+zero64 issued target=0xfffffff054e07c80 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07c88
+zero64 issued target=0xfffffff054e07c88 transport=post-store-reject elapsed_ms=3
+EXACT_SCRATCH PROGRESS phase=helper-records current=47 total=82 pointer=0xfffffff054e07c88 value=0x0000000000000000 field_ms=4 elapsed_ms=508
+zero64 begin target=0xfffffff054e07d28
+zero64 issued target=0xfffffff054e07d28 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e07748
+zero64 issued target=0xfffffff054e07748 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07748 value=0xfffffff054e07e80
+write64_max issued target=0xfffffff054e07748 value=0xfffffff054e07e80 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e07748 value=0xfffffff054e07e80
+zero64 begin target=0xfffffff054e07eb0
+zero64 issued target=0xfffffff054e07eb0 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07eb0 value=0x0000000000020000
+write64_max issued target=0xfffffff054e07eb0 value=0x0000000000020000 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07eb0 value=0x0000000000020000
+zero64 begin target=0xfffffff054e07eb8
+zero64 issued target=0xfffffff054e07eb8 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e07ec8
+zero64 issued target=0xfffffff054e07ec8 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e07ee0
+zero64 issued target=0xfffffff054e07ee0 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e07ef8
+zero64 issued target=0xfffffff054e07ef8 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07ef8 value=0xfffffff054e07f00
+write64_max issued target=0xfffffff054e07ef8 value=0xfffffff054e07f00 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07ef8 value=0xfffffff054e07f00
+zero64 begin target=0xfffffff054e07f08
+zero64 issued target=0xfffffff054e07f08 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07f48
+zero64 issued target=0xfffffff054e07f48 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07f50
+zero64 issued target=0xfffffff054e07f50 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e07f58
+zero64 issued target=0xfffffff054e07f58 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e07f60
+zero64 issued target=0xfffffff054e07f60 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07f68
+zero64 issued target=0xfffffff054e07f68 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07988
+zero64 issued target=0xfffffff054e07988 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07988 value=0xfffffff054e07a00
+write64_max issued target=0xfffffff054e07988 value=0xfffffff054e07a00 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07988 value=0xfffffff054e07a00
+zero64 begin target=0xfffffff054e07998
+zero64 issued target=0xfffffff054e07998 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07998 value=0xfffffff054e07a00
+write64_max issued target=0xfffffff054e07998 value=0xfffffff054e07a00 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e07998 value=0xfffffff054e07a00
+zero64 begin target=0xfffffff054e079a0
+zero64 issued target=0xfffffff054e079a0 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e079a8
+zero64 issued target=0xfffffff054e079a8 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e079b0
+zero64 issued target=0xfffffff054e079b0 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e079b8
+zero64 issued target=0xfffffff054e079b8 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e079c0
+zero64 issued target=0xfffffff054e079c0 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e079c8
+zero64 issued target=0xfffffff054e079c8 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e079c8 value=0x000000003f800000
+write64_max issued target=0xfffffff054e079c8 value=0x000000003f800000 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e079c8 value=0x000000003f800000
+zero64 begin target=0xfffffff054e07750
+zero64 issued target=0xfffffff054e07750 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07750 value=0xfffffff054e07e80
+write64_max issued target=0xfffffff054e07750 value=0xfffffff054e07e80 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07750 value=0xfffffff054e07e80
+zero64 begin target=0xfffffff054e07880
+zero64 issued target=0xfffffff054e07880 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07880 value=0xfffffff054e078a0
+write64_max issued target=0xfffffff054e07880 value=0xfffffff054e078a0 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e07880 value=0xfffffff054e078a0
+zero64 begin target=0xfffffff054e07888
+zero64 issued target=0xfffffff054e07888 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07888 value=0xfffffff054e078a0
+write64_max issued target=0xfffffff054e07888 value=0xfffffff054e078a0 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e07888 value=0xfffffff054e078a0
+zero64 begin target=0xfffffff054e07c98
+zero64 issued target=0xfffffff054e07c98 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07c98 value=0xfffffff054e07880
+write64_max issued target=0xfffffff054e07c98 value=0xfffffff054e07880 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07c98 value=0xfffffff054e07880
+zero64 begin target=0xfffffff054e07ca0
+zero64 issued target=0xfffffff054e07ca0 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07ca0 value=0xfffffff054e07890
+write64_max issued target=0xfffffff054e07ca0 value=0xfffffff054e07890 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07ca0 value=0xfffffff054e07890
+zero64 begin target=0xfffffff054e078d0
+zero64 issued target=0xfffffff054e078d0 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e078d0 value=0x0000000000020000
+write64_max issued target=0xfffffff054e078d0 value=0x0000000000020000 transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e078d0 value=0x0000000000020000
+zero64 begin target=0xfffffff054e078d8
+zero64 issued target=0xfffffff054e078d8 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e078e8
+zero64 issued target=0xfffffff054e078e8 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e078e8 value=0xfffffff054e07920
+write64_max issued target=0xfffffff054e078e8 value=0xfffffff054e07920 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e078e8 value=0xfffffff054e07920
+zero64 begin target=0xfffffff054e07900
+zero64 issued target=0xfffffff054e07900 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07910
+zero64 issued target=0xfffffff054e07910 transport=post-store-reject elapsed_ms=3
+zero64 begin target=0xfffffff054e07928
+zero64 issued target=0xfffffff054e07928 transport=post-store-reject elapsed_ms=4
+write64_max begin target=0xfffffff054e07928 value=0x000000000000000a
+write64_max issued target=0xfffffff054e07928 value=0x000000000000000a transport=post-store-reject elapsed_ms=3
+bootstrap_write64 composed disposable=0xfffffff054e07928 value=0x000000000000000a
+zero64 begin target=0xfffffff054e07968
+zero64 issued target=0xfffffff054e07968 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e07970
+zero64 issued target=0xfffffff054e07970 transport=post-store-reject elapsed_ms=4
+zero64 begin target=0xfffffff054e07d58
+zero64 issued target=0xfffffff054e07d58 transport=post-store-reject elapsed_ms=3
+write64_max begin target=0xfffffff054e07d58 value=0x0000000000040000
+write64_max issued target=0xfffffff054e07d58 value=0x0000000000040000 transport=post-store-reject elapsed_ms=4
+bootstrap_write64 composed disposable=0xfffffff054e07d58 value=0x0000000000040000
+EXACT_SCRATCH PROGRESS phase=bind-and-log current=82 total=82 pointer=0xfffffff054e07d58 value=0x0000000000040000 field_ms=10 elapsed_ms=827
+EXACT_SCRATCH READY context=0xfffffff054e07d30 procedure=0xfffffff054e07b38 writes=82 end=0xfffffff054e07fe8 elapsed_ms=836
+KASLR PASS slide=0x00000000498d0000 base=0xfffffff0508dc000 scratch=0xfffffff054e05000 qos=21 exact_store=ready fixed_copyout_relay=ready
+KRW_API INIT ready slide=0x00000000498d0000 base=0xfffffff0508dc000 capabilities=0xfef elapsed_ms=988
+
+== 2/3  skipped ==
+
+== PASS ==
+Conformance skipped; proceeding to root patch.
+Kernel base: 0xfffffff0508dc000
+Kernel slide: 0x498d0000
+Capabilities: 0xfef
+
+== 3/3  Root patch ==
+Patching this process only: allproc walk, root credentials, code-sign enforcement bits. Reads validate every address before any write.
+JB BEGIN slide=0x00000000498d0000
+JB PRE getuid=501 getpid=3309
+KRW_API FAIL status=-2 bulk ANE session is unavailable after socket carrier setup
+JB BULK session unavailable, falling back to sealed reads
+KRW_API FAIL status=-1 stable socket carrier is not ready for kreadbuf
+JB PIDHASH unavailable, falling back to allproc
+KRW_API FAIL status=-1 stable socket carrier is not ready for kreadbuf
+JB ALLPROC cand head-read FAIL
+KRW_API FAIL status=-1 stable socket carrier is not ready for kreadbuf
+JB ALLPROC cand head-read FAIL
+
+== FAIL ==
+no allproc candidate validated

@@ -1,0 +1,59 @@
+
+== 1/3  Initialize ==
+Resolving KASLR and preparing the kernel primitive.
+SESSION_START id=50FB4C3D-6EB6-46CB-9446-C3A77072DA44
+TARGET iphone16,1-24B119
+HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+HWX_LAYOUT zero maps=0x5608/0x573c
+templates verified (read/write_max/write_exact/zero64) hwx_subtype=7
+KASLR CACHE MISS
+KASLR KERNELCACHE using bundled exact-build image path=/private/var/mobile/Containers/Data/Application/2D93313A-EFC3-41C7-BB49-ADA3B5E863E6/Documents/Applications/com.0xjohnny.Terminus.app/kernelcache.iphone16,1-24B119
+KASLR DISCLOSURE starting (profile=iphone16,1-24B119, timeout=60s)
+KASLR DISCLOSURE [*] iOS 27.2 (24B119), uid 501
+KASLR DISCLOSURE [*] kernelcache /private/var/mobile/Containers/Data/Application/2D93313A-EFC3-41C7-BB49-ADA3B5E863E6/Documents/Applications/com.0xjohnny.Terminus.app/kernelcache.iphone16,1-24B119
+KASLR DISCLOSURE com.apple.kernel 29139CC0-1A55-3330-9645-DBAF7CA7E2D4 (kern.uuid), 818164 candidate return addresses
+KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/2D93313A-EFC3-41C7-BB49-ADA3B5E863E6/Documents/Data/Application/06C43C93-6FD3-49ED-BB99-E59A005FECF7/Documents/lzfse_short_block.1023: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+KASLR DISCLOSURE [*] tick source: getloadavg
+KASLR DISCLOSURE [*] memory: 7681 MB RAM, 6115 MB available to this app before jetsam
+KASLR DISCLOSURE [*] groom: 3.10s: 800 stacks parked for 9 ms, 5728 MB held
+KASLR DISCLOSURE 3.2s  7547 reads  28700 pages  1 with a frame chain  best 0x0, 0 votes to 0  (0 ticks, 1 parks)
+KASLR DISCLOSURE 5.0s  12004 reads  45606 pages  71 with a frame chain  best 0x3095c000, 80 votes to 15  (1 ticks, 1 parks)
+KASLR DISCLOSURE [+] KASLR slide          0x3095c000
+KASLR DISCLOSURE kernel load address  0xfffffff037968000 (com.apple.kernel)
+KASLR DISCLOSURE result=0 total_ms=6573 reason=slide recovered
+KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/2D93313A-EFC3-41C7-BB49-ADA3B5E863E6/Documents/Data/Application/06C43C93-6FD3-49ED-BB99-E59A005FECF7/Documents/krw-slide-cache.plist
+KASLR RESOLVED slide=0x000000003095c000 base=0xfffffff037968000; continuing into KRW setup
+F2 PURE MODE calibrated header=0x0100000cfeedfacf - legacy bootstrap skipped
+KRW POINTERS static=0xfffffff00700c000 slide=0x000000003095c000 base=0xfffffff037968000 top=0xfffffff03be94000 trace_ring=0xfffffff03be4f130 scratch=0xfffffff03be91000
+EXACT_SCRATCH SKIP route=f2-pure
+KASLR PASS slide=0x000000003095c000 base=0xfffffff037968000 scratch=0xfffffff03be91000 qos=21 exact_store=ready fixed_copyout_relay=ready
+KRW_API INIT ready slide=0x000000003095c000 base=0xfffffff037968000 capabilities=0xfef elapsed_ms=7340
+
+== 2/3  skipped ==
+
+== PASS ==
+Conformance skipped; proceeding to root patch.
+Kernel base: 0xfffffff037968000
+Kernel slide: 0x3095c000
+Capabilities: 0xfef
+
+== 3/3  Root patch ==
+Patching this process only: allproc walk, root credentials, code-sign enforcement bits. Reads validate every address before any write.
+JB BEGIN slide=0x000000003095c000
+JB PRE getuid=501 getpid=1023
+KRW_API bulk_session_begin skipped route=f2-pure
+CLEAN_READ PLAN address=0xfffffff03bd0c640 size=0x8 first=0xfffffff03bd0c640 last=0xfffffff03bd0c640 qwords=1
+CLEAN_READ PROGRESS current=1 total=1 pointer=0xfffffff03bd0c640 elapsed_ms=13
+CLEAN_READ PASS address=0xfffffff03bd0c640 size=0x8 primitive=ane_fixed_copyout_qword target_mutation=0 relay_restored=1 qwords=1 elapsed_ms=74 avail_mb=6110
+KRW_API kreadbuf PASS address=0xfffffff03bd0c640 size=0x8 route=sealed-read elapsed_ms=84
+JB ALLPROC signed candidate head-read FAIL
+CLEAN_READ PLAN address=0xfffffff03bcfa318 size=0x8 first=0xfffffff03bcfa318 last=0xfffffff03bcfa318 qwords=1
+CLEAN_READ PROGRESS current=1 total=1 pointer=0xfffffff03bcfa318 elapsed_ms=17
+CLEAN_READ PASS address=0xfffffff03bcfa318 size=0x8 primitive=ane_fixed_copyout_qword target_mutation=0 relay_restored=1 qwords=1 elapsed_ms=1427 avail_mb=6115
+KRW_API kreadbuf PASS address=0xfffffff03bcfa318 size=0x8 route=sealed-read elapsed_ms=1458
+JB ALLPROC cand first=0x0000000cfeedfacf not-kptr
+KRW_API bulk_session_end skipped route=f2-pure
+
+== FAIL ==
+no allproc candidate validated

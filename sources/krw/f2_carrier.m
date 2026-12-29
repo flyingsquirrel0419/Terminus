@@ -125,7 +125,6 @@ static void F2UntrackHandle(uint64_t handle) {
 
 - (void)dealloc {
     [self unloadAllLivePrograms];
-    [super dealloc];
 }
 
 - (void)unloadAllLivePrograms {

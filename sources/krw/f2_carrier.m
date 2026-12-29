@@ -7,7 +7,24 @@
 // h16 21-op template (the base constructor zeroes resource+0x200), stable across
 // loads.
 #import "f2_carrier.h"
-#import <IOKit/IOKit.h>
+#import <mach/mach.h>
+
+// IOKit declarations (the IOKit headers are private on iOS; the functions live in
+// the IOKit framework which is linked via the project's other IOKit usage).
+typedef mach_port_t io_service_t;
+typedef mach_port_t io_object_t;
+typedef mach_port_t io_connect_t;
+extern kern_return_t IOServiceOpen(io_service_t service, task_t owningTask,
+    uint32_t type, io_connect_t *connect);
+extern kern_return_t IOObjectRelease(io_object_t object);
+extern kern_return_t IOConnectCallStructMethod(mach_port_t connection,
+    uint32_t selector, const void *input, size_t inputCnt,
+    void *output, size_t *outputCnt);
+extern const mach_port_t kIOMainPortDefault;
+#undef IOServiceMatching
+extern io_iterator_t IOServiceGetMatchingService(mach_port_t mainPort,
+    void *matching);
+extern void *IOServiceMatching(const char *name);
 
 // ---- lara-f2 signed profile: iPhone16,1 / 24B119 / 29139CC0 ----
 // ane_template.read / .patch_offsets.read

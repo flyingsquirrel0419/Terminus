@@ -5366,10 +5366,22 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             // page table. Walk three entries and accept a physical-aperture
             // alias only if the app's marker reads back from that address.
             uint64_t descriptor = 0;
-            if (!readWord(target->pidHashDescriptor + self.slide,
-                          &descriptor, @"process hash descriptor")) break;
-            unsigned shift = (unsigned)((descriptor >> 48) & 0xff);
-            if (shift < 32 || shift > 63) {
+            /* The descriptor rotates: boots observed valid shifts of 5 and
+             * 7 (the parked values in the panics) with transient 0xff reads
+             * in between.  Retry the read until a valid shift appears. */
+            unsigned shift = 0;
+            BOOL descriptorValid = NO;
+            for (unsigned attempt = 0; attempt < 4; ++attempt) {
+                if (!readWord(target->pidHashDescriptor + self.slide,
+                              &descriptor, @"process hash descriptor")) break;
+                shift = (unsigned)((descriptor >> 48) & 0xff);
+                if (shift >= 32 && shift <= 63) {
+                    descriptorValid = YES;
+                    break;
+                }
+                usleep(150 * 1000);
+            }
+            if (!descriptorValid) {
                 failure = @"process hash descriptor has an invalid shift";
                 break;
             }

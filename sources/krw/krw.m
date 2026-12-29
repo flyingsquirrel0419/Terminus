@@ -3636,17 +3636,19 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     NSData *relayBefore = primeSnapshot;
     if (!_readPrimeOnly) {
         NSError *freezeError = nil;
-        /* Legacy absurd freeze: with plausible tick/count values the
-         * maintenance task treats the record as healthy and periodically
-         * rewrites the relay snapshot, which trips the restore verification
-         * on every read after the first ~45 s.  The absurd pair makes the
-         * maintenance leave slot-1's record and relay alone (run3: 12+
-         * consecutive reads, every restore verified).  The garbage-pointer
-         * parking observed on the bulk slot-7 record never touched this
-         * slot-1 record across the same boots. */
-        const uint64_t freezeTick = UINT64_MAX;
-        const uint64_t freezeCount = 0x100;
-        const BOOL liveReadable = NO;
+        /* Plausible freeze (see preparePlausibleFreezeValues): the absurd
+         * pair parks garbage into the record's pointer field - the 131330
+         * panic hit the SEALED path's slot-1 record the same way the bulk
+         * slot-7 record parked in runs 4-5.  The relay-rewrite side effect
+         * is absorbed by the adopt-on-mismatch restore. */
+        uint64_t freezeTick = 0, freezeCount = 0;
+        BOOL liveReadable = [self
+            preparePlausibleFreezeValuesForControl:control tick:&freezeTick
+                                             count:&freezeCount
+                                             error:&freezeError];
+        [self emit:[NSString stringWithFormat:
+            @"KREAD FREEZE tick=%@ count=%@ readable=%d",
+            Hex64(freezeTick), Hex64(freezeCount), liveReadable ? 1 : 0]];
         BOOL freezeLast = [self write64MaxAtAddress:control
                                               value:freezeTick
                                               error:&freezeError];
